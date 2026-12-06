@@ -286,7 +286,7 @@
 
     if (stack.length > 0) throw syntax(stack[stack.length - 1].open); // una struttura non chiusa
     lineToPc[bodyLines.length + 1] = here();
-    return { ops, labels, lineToPc, lineCount: bodyLines.length, functionNames: new Set(), arrayNames: new Set() };
+    return { ops, labels, lineToPc, lineCount: bodyLines.length, functionNames: new Set(), arrayNames: new Set(), operatorNames: new Map() };
   }
 
   /* ---------- Metodi dell'interprete ---------- */
@@ -350,9 +350,11 @@
       if (!op.node) {
         op.node = apl.parseStatement(op.tokens, {
           isFunction: (name) => this.isFunctionNameIn(this.scope, name),
+          isOperator: (name) => this.operatorArityIn(this.scope, name),
           insideFunction: true,
           functionNames: def.functionNames,
           arrayNames: def.arrayNames,
+          operatorNames: def.operatorNames,
         });
       }
       return op.node;

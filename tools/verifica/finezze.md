@@ -55,3 +55,13 @@ rifinitura della stampa degli errori, e non il funzionamento. Si sistemano in un
 - `:If 2`, `:While 'a'`: il `∧` di Dyalog è sulla condizione, il mio sulla parola chiave.
 - `redef←5` con `redef` funzione: il `∧` di Dyalog è sul nome, il mio sulla `←`.
 - `⎕FX` su un nome già usato per un array restituisce un numero, non dà errore (non confrontabile con `∇`).
+
+## Dal diff dello stadio 5
+
+- `{⍺ ⍵}/1 2 3`: Dyalog scrive ` 1  2 3 ` (il primo elemento sembra annidato), io `1  2 3 `. Da capire con le sonde di `stage5` (sezione 11): potrebbe essere un vero scarto di struttura nella riduzione, non di stampa.
+
+## Stadio 6 (da confermare con la lista stage6)
+
+- Stampa di una funzione: per le funzioni con un nome uso ` ∇nome `, per le altre il testo; per i treni `(+/÷≢)` senza spazi. Sono ipotesi tratte da pochi casi.
+- `⍣¯1`: l'inversa esiste solo per primitive e argomenti legati; Dyalog ne conosce di più.
+- Assegnazione selettiva: una selezione con riempimento (`(8↑x)←0`) dà DOMAIN ERROR; il messaggio di Dyalog può essere diverso.

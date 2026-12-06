@@ -38,6 +38,10 @@
      { type: "fnname",  name }                           una funzione chiamata per nome
      { type: "jot" }                                     ∘ davanti al punto (prodotto esterno)
      { type: "derived", op: "glifo", operands: [...] }   una funzione derivata da un operatore
+     { type: "axis", fn, axis }                          una funzione con un asse: ⌽[1], +/[2]
+     { type: "modAssign", name, indices, fn, expr }       x+←1, x[2]×←3
+     { type: "assignNames", names, expr }                 (a b)←1 2
+     { type: "assignSelect", target, selection, expr }    (2↑x)←9
      { type: "dfn",     tokens }                         { ... }, il cui corpo si analizza alla prima chiamata
      { type: "self" }                                    ∇, la dfn in cui ci si trova
      { type: "train",   tines: [...] }                   (f g h): treno; una tine può essere un array
@@ -64,7 +68,7 @@
     branch: "il salto → fuori da una funzione ∇",
   };
 
-  const FUNCTION_NODES = new Set(["fn", "fnname", "jot", "derived", "dfn", "self", "train"]);
+  const FUNCTION_NODES = new Set(["fn", "fnname", "jot", "derived", "dfn", "self", "train", "axis"]);
   const isFunctionNode = (node) => FUNCTION_NODES.has(node.type);
 
   const isOpening = (token) => ["lparen", "lbracket", "lbrace"].includes(token.type);
@@ -92,6 +96,23 @@
     return statements.filter((statement) => statement.length > 0);
   }
 
+  /* Il testo di una dfn com'è scritto, da { a } (anche su più righe): serve per mostrarla. */
+  function sourceText(open, close, inner) {
+    const lineOf = (token) => token.pos.text || "";
+    if (open.pos.line === close.pos.line) return lineOf(open).slice(open.pos.col, close.end);
+
+    const rows = [lineOf(open).slice(open.pos.col)];
+    const seen = new Set([open.pos.line]);
+    for (const token of inner) {
+      if (token.pos.line > open.pos.line && token.pos.line < close.pos.line && !seen.has(token.pos.line)) {
+        seen.add(token.pos.line);
+        rows.push(lineOf(token));
+      }
+    }
+    rows.push(lineOf(close).slice(0, close.end));
+    return rows.join("\n");
+  }
+
   class Parser {
     constructor(tokens, context = {}) {
       this.tokens = tokens;
@@ -99,6 +120,14 @@
       this.context = context;
       this.functionNames = context.functionNames || new Set(); // nomi diventati funzioni qui dentro
       this.arrayNames = context.arrayNames || new Set(); // nomi tornati array
+      this.operatorNames = context.operatorNames || new Map(); // nomi diventati operatori (nome → 1 o 2 operandi)
+    }
+
+    /* Quanti operandi ha l'operatore chiamato `name` (1 o 2), oppure 0 se non è un operatore. */
+    operatorArity(name) {
+      if (this.operatorNames.has(name)) return this.operatorNames.get(name);
+      if (this.functionNames.has(name) || this.arrayNames.has(name)) return 0;
+      return this.context.isOperator ? this.context.isOperator(name) : 0;
     }
 
     peek() {
@@ -205,10 +234,21 @@
           if (dyadic) while (i < end && this.isArrayTokenAt(i)) i += 1; // f∘2, f⍣3, f@2 3 : l'array è parte della funzione
         } else if (token.type === "name" && !this.isAssignTargetAt(i) && this.isFunctionName(token.value)) {
           i += 1;
+        } else if (token.type === "name" && !this.isAssignTargetAt(i) && this.operatorArity(token.value)) {
+          const dyadic = this.operatorArity(token.value) === 2;
+          i += 1;
+          if (dyadic) while (i < end && this.isArrayTokenAt(i)) i += 1; // f op 2
         } else if (token.type === "lbrace" || token.type === "lparen") {
           const close = this.closeIndex(i);
           if (close < 0 || close >= end) return false;
           if (token.type === "lparen" && !this.isFunctionGroup(i, close)) return false;
+          const user = token.type === "lbrace" ? this.userOperatorAt(i) : null;
+          i = close + 1;
+          if (user && user.arity === 2) while (i < end && this.isArrayTokenAt(i)) i += 1; // f {⍺⍺ ⍵⍵ ⍵} 2
+        } else if (token.type === "lbracket" && i > start) {
+          // un asse dopo una funzione: +/[1]
+          const close = this.closeIndex(i);
+          if (close < 0 || close >= end) return false;
           i = close + 1;
         } else {
           return false;
@@ -285,7 +325,11 @@
 
       const inner = this.tokens.slice(this.index, close);
       this.index = close + 1;
-      return { type: "dfn", tokens: inner, pos: open.pos };
+
+      // una dfn che usa ⍺⍺ o ⍵⍵ è un operatore: con ⍵⍵ ha due operandi, altrimenti uno
+      const uses = (symbol) => inner.some((t) => t.type === "name" && t.value === symbol);
+      const operator = uses("⍺⍺") || uses("⍵⍵");
+      return { type: "dfn", tokens: inner, pos: open.pos, operator, arity: uses("⍵⍵") ? 2 : 1, text: sourceText(open, this.tokens[close], inner) };
     }
 
     /* Un solo termine, senza operatori. */
@@ -322,6 +366,22 @@
     applyOperators(fn) {
       for (;;) {
         const token = this.peek();
+        if (token && token.type === "lbracket") {
+          fn = this.parseAxis(fn); // ⌽[1]  +/[2]  ,[1.5]
+          continue;
+        }
+        const user = token && this.userOperatorAt(this.index);
+        if (user) {
+          // un operatore definito dall'utente: {⍺⍺ ...} scritto per esteso, oppure il nome a cui è stato assegnato
+          const spec = token.type === "lbrace" ? { dfn: this.parseDfn() } : { name: this.next().value };
+          if (user.arity === 1) {
+            fn = { type: "derived", op: null, userOp: spec, operands: [fn], pos: fn.pos };
+          } else {
+            const operand = this.startsFunction() ? this.parseFunctionTerm() : this.parseArrayOperand(token);
+            fn = { type: "derived", op: null, userOp: spec, operands: [fn, operand], pos: fn.pos };
+          }
+          continue;
+        }
         if (!token || token.type !== "op") break;
 
         if (MONADIC_OPERATORS.has(token.value)) {
@@ -427,8 +487,10 @@
       }
       if (token && token.type === "op" && REPLICATE_GLYPHS.has(token.value)) {
         this.next();
+        let fn = { type: "fn", glyph: token.value, pos: token.pos };
+        if (this.peek() && this.peek().type === "lbracket") fn = this.parseAxis(fn); // 1 0/[1]m
         const right = this.parseRequiredExpression(token);
-        return { type: "dyadic", fn: { type: "fn", glyph: token.value, pos: token.pos }, left, right, pos: token.pos };
+        return { type: "dyadic", fn, left, right, pos: token.pos };
       }
       return left;
     }
@@ -439,12 +501,56 @@
       while (this.startsItemAt(this.index)) {
         const item = this.parseItem();
         items.push(this.parseIndexing(item, items));
-        if (items[items.length - 1].type === "assignIndex") break; // l'assegnazione prende tutto il resto
+        if (["assignIndex", "modAssign"].includes(items[items.length - 1].type)) break; // l'assegnazione prende tutto il resto
       }
 
       if (items.length === 0) throw this.syntaxError(this.peek());
       if (items.length === 1) return items[0];
       return { type: "strand", items, pos: items[0].pos };
+    }
+
+    /* (...)←valore: l'assegnazione a più nomi, (a b)←1 2, oppure quella selettiva, (2↑x)←9, dove
+       l'array assegnato è l'ultimo nome della selezione (quello degli argomenti a destra). */
+    parseGroupAssign(openIndex, closeIndex, inner) {
+      const arrow = this.next();
+      const expr = this.parseRequiredExpression(arrow);
+      const inside = this.tokens.slice(openIndex + 1, closeIndex);
+
+      if (inside.length >= 2 && inside.every((t) => t.type === "name")) {
+        inside.forEach((t) => this.rememberClass(t.value, { type: "const" }));
+        return { type: "assignNames", names: inside.map((t) => t.value), expr, pos: arrow.pos };
+      }
+
+      const names = inside.filter((t, i) => t.type === "name" && !this.isFunctionName(t.value) && inside[i + 1]?.type !== "assign");
+      if (names.length === 0) throw this.syntaxError(arrow, "Unsupported assignment");
+      return { type: "assignSelect", target: names[names.length - 1].value, selection: inner, expr, pos: arrow.pos };
+    }
+
+    /* Il token i comincia un operatore definito dall'utente? Dà { arity } oppure null. */
+    userOperatorAt(i) {
+      const token = this.tokens[i];
+      if (token.type === "lbrace") {
+        const close = this.closeIndex(i);
+        if (close < 0) return null;
+        const inner = this.tokens.slice(i + 1, close);
+        const uses = (symbol) => inner.some((t) => t.type === "name" && t.value === symbol);
+        if (!uses("⍺⍺") && !uses("⍵⍵")) return null;
+        return { arity: uses("⍵⍵") ? 2 : 1 };
+      }
+      if (token.type === "name" && !this.isAssignTargetAt(i)) {
+        const arity = this.operatorArity(token.value);
+        return arity ? { arity } : null;
+      }
+      return null;
+    }
+
+    /* L'asse dopo una funzione: f[k]. Un'espressione sola, senza ';'. */
+    parseAxis(fn) {
+      const open = this.next();
+      const axis = this.parseExpression();
+      const close = this.next();
+      if (!close || close.type !== "rbracket") throw this.syntaxError(close || open);
+      return { type: "axis", fn, axis, pos: fn.pos };
     }
 
     /* Le parentesi quadre dopo un elemento: x[i], m[i;j], m[;j], x[]. Se l'elemento è un nome
@@ -470,6 +576,25 @@
           return { type: "assignIndex", name: target.name, indices, expr, namePos: target.pos, pos: arrow.pos };
         }
         target = { type: "index", target, indices, pos: target.pos };
+      }
+
+      // x+←1  x[2]+←10  m[1;]×←10: assegnazione modificata (una funzione seguita da ←)
+      const named = target.type === "name" || (target.type === "index" && target.target.type === "name");
+      if (named && this.startsFunction()) {
+        const saved = this.index;
+        let fn = null;
+        try {
+          fn = this.parseFunction();
+        } catch (error) {
+          fn = null;
+        }
+        if (fn && this.peek() && this.peek().type === "assign") {
+          const arrow = this.next();
+          const expr = this.parseRequiredExpression(arrow);
+          const base = target.type === "name" ? target : target.target;
+          return { type: "modAssign", name: base.name, indices: target.type === "index" ? target.indices : null, fn, expr, namePos: base.pos, pos: arrow.pos };
+        }
+        this.index = saved;
       }
       return target;
     }
@@ -500,7 +625,12 @@
 
     /* Dopo name←espressione il nome è una funzione o un array, secondo ciò che gli è stato dato. */
     rememberClass(name, expr) {
-      if (isFunctionNode(expr)) {
+      this.operatorNames.delete(name);
+      if (expr.type === "dfn" && expr.operator) {
+        this.operatorNames.set(name, expr.arity);
+        this.functionNames.delete(name);
+        this.arrayNames.delete(name);
+      } else if (isFunctionNode(expr)) {
         this.functionNames.add(name);
         this.arrayNames.delete(name);
       } else {
@@ -536,9 +666,11 @@
         }
 
         case "lparen": {
+          const openIndex = this.index - 1;
           const inner = this.parseRequiredExpression(token);
           const close = this.next();
           if (!close || close.type !== "rparen") throw this.syntaxError(token, "Unpaired parenthesis");
+          if (this.peek() && this.peek().type === "assign") return this.parseGroupAssign(openIndex, this.index - 1, inner);
           return inner;
         }
       }
@@ -565,9 +697,6 @@
         throw new APLError("NOT IMPLEMENTED", "funzionalità non ancora disponibile: le funzioni tradizionali ∇", token.pos);
       }
       if (token.type === "colon" && depth === 0) throw new APLError("SYNTAX ERROR", "", token.pos);
-      if (token.type === "name" && (token.value === "⍺⍺" || token.value === "⍵⍵")) {
-        throw new APLError("NOT IMPLEMENTED", "funzionalità non ancora disponibile: gli operatori definiti dall'utente", token.pos);
-      }
 
       // un operatore che non conosciamo si rifiuta
       if (token.type === "op" && !SUPPORTED_OPERATORS.has(token.value)) {
@@ -598,7 +727,13 @@
   /* Il corpo di una dfn: una lista di { guard, expr }. `guard` è la condizione di una guardia
      (cond : espressione), oppure null. Le istruzioni si separano con ⋄ o a capo. */
   function parseDfnBody(tokens, context = {}) {
-    const shared = { isFunction: context.isFunction, functionNames: new Set(), arrayNames: new Set() };
+    const shared = {
+      isFunction: context.isFunction,
+      isOperator: context.isOperator,
+      functionNames: new Set(),
+      arrayNames: new Set(),
+      operatorNames: new Map(),
+    };
 
     return splitStatements(tokens).map((statement) => {
       const colons = [];

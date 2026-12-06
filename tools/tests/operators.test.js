@@ -116,7 +116,7 @@ test("prodotto interno: +.× è il prodotto tra matrici", () => {
 test("errori dentro un operatore: il segno ∧ punta alla funzione (verificato con Dyalog)", () => {
   eq("⍟/⍬", "DOMAIN ERROR\n      ⍟/⍬\n      ∧");
   eq("1 2 3+¨4 5", "LENGTH ERROR: Mismatched left and right argument shapes\n      1 2 3+¨4 5\n           ∧");
-  eq("+/", "SYNTAX ERROR: Missing right argument\n      +/\n       ∧");
+  eq("+/", "+/"); // una funzione derivata da sola si mostra (verificato con Dyalog)
 });
 
 test("negli errori la riga è rinormalizzata, come in Dyalog (spazi solo tra valori vicini)", () => {

@@ -275,7 +275,7 @@ test("errori sugli operatori", () => {
 });
 
 test("funzionalità dei prossimi stadi: NOT IMPLEMENTED, con la posizione", () => {
-  for (const source of ["→1", "{⍺⍺ ⍵}", "{⍵⍵}"]) {
+  for (const source of ["→1"]) {
     assert.strictEqual(errorOf(source), "NOT IMPLEMENTED", source);
   }
 });

@@ -169,11 +169,13 @@
      f∘B lega B come argomento destro di f; A∘g lega A come argomento sinistro di g. */
   function compose(ctx, [f, g]) {
     if (f.array && g.array) fail("SYNTAX ERROR");
-    if (g.array) return { monadic: (x) => callDyadic(f, x, g.array) };
-    if (f.array) return { monadic: (x) => callDyadic(g, f.array, x) };
+    // `bound` e `composed` dicono com'è fatta la funzione: servono a calcolarne l'inversa (f⍣¯1)
+    if (g.array) return { monadic: (x) => callDyadic(f, x, g.array), bound: { side: "right", f, array: g.array } };
+    if (f.array) return { monadic: (x) => callDyadic(g, f.array, x), bound: { side: "left", f: g, array: f.array } };
     return {
       monadic: (x) => callMonadic(f, callMonadic(g, x)),
       dyadic: (a, b) => callDyadic(f, a, callMonadic(g, b)),
+      composed: [f, g],
     };
   }
 

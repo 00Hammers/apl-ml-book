@@ -11,7 +11,7 @@ test("potenza f⍣n: applica f n volte", () => {
     ["{⍵,⍵}⍣3⊢1", "1 1 1 1 1 1 1 1"],
     ["(-⍣2)5", "5"],
   ]);
-  assert.ok(session("+⍣¯1⊢1").startsWith("DOMAIN ERROR"));
+  assert.ok(session("{⍵+1}⍣¯1⊢1").startsWith("DOMAIN ERROR")); // una dfn non si inverte
   assert.ok(session("+⍣1 2⊢1").startsWith("RANK ERROR")); // verificato con Dyalog
 });
 

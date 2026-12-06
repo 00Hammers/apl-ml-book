@@ -35,6 +35,49 @@
   }
 
   /* Ogni variabile di sistema ha un modo per leggerla e uno per assegnarla. */
+  /* Come si mostra una funzione scritta da sola. Verificato con Dyalog: una dfn (o una funzione derivata)
+     si mostra com'è scritta, {⍵} e +/ ; una funzione con un nome si mostra come " ∇nome ". */
+  function functionText(node) {
+    const arrayText = (n) =>
+      n.type === "const"
+        ? apl.formatLines(n.value, { pp: 10, pw: 32767 }).join(" ")
+        : n.type === "name"
+        ? n.name
+        : n.type === "strand"
+        ? n.items.map(arrayText).join(" ")
+        : "…";
+    const operandText = (n) => (n.type === "array" ? arrayText(n.node) : functionText(n));
+
+    switch (node.type) {
+      case "fn":
+        return node.glyph;
+      case "jot":
+        return "∘";
+      case "self":
+        return "∇";
+      case "fnname":
+        return ` ∇${node.name} `;
+      case "dfn":
+        return node.text;
+      case "axis":
+        return `${functionText(node.fn)}[${arrayText(node.axis)}]`;
+      case "train":
+        return `(${node.tines.map(operandText).join("")})`;
+      case "derived": {
+        const operands = node.operands.map(operandText);
+        const operator = node.userOp ? (node.userOp.dfn ? node.userOp.dfn.text : node.userOp.name) : node.op;
+        return operands.length === 1 ? operands[0] + operator : operands[0] + operator + operands[1];
+      }
+      default:
+        return "…";
+    }
+  }
+  apl.functionText = functionText;
+
+  /* Le istruzioni che assegnano: il loro valore non si stampa. */
+  const ASSIGNMENTS = new Set(["assign", "assignIndex", "modAssign", "assignNames", "assignSelect"]);
+  const isAssignment = (node) => ASSIGNMENTS.has(node.type);
+
   const SYSTEM_VARIABLES = {
     "⎕IO": { get: (s) => s.io, set: (s, v) => (s.io = integerBetween(v, 0, 1)) }, // origine degli indici
     "⎕PP": { get: (s) => s.pp, set: (s, v) => (s.pp = integerBetween(v, 1, 34)) }, // cifre stampate
@@ -44,6 +87,15 @@
       set: (s, v) => {
         const seed = integerBetween(v, 0, 2147483647);
         s.rl = seed === 0 || seed === 2147483647 ? 1 : seed; // lo stato interno non può essere 0 né 2³¹-1
+      },
+    },
+    // variabili di sola lettura: un array, non uno scalare
+    "⎕A": { get: () => apl.fromString("ABCDEFGHIJKLMNOPQRSTUVWXYZ") },
+    "⎕D": { get: () => apl.fromString("0123456789") },
+    "⎕TS": {
+      get: () => {
+        const now = new Date(); // anno mese giorno ore minuti secondi millisecondi
+        return vector([now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()]);
       },
     },
     "⎕CT": {
@@ -117,6 +169,7 @@
 
     reset() {
       this.global = new Scope(null); // variabili e funzioni definite dall'utente
+      for (const [name, fn] of Object.entries(apl.systemFunctions || {})) this.global.vars.set(name, fn); // ⎕UCS
       this.scope = this.global; // l'ambito in cui si sta eseguendo (cambia dentro una dfn)
       this.shy = false; // l'ultima funzione chiamata ha restituito un risultato "shy" (non si stampa)
       this.pendingShy = false;
@@ -167,10 +220,13 @@
       this.shy = false;
       const value = this.evaluate(node);
 
-      if (value === null || node.type === "assign" || node.type === "assignIndex") return; // niente da mostrare
+      if (value === null || isAssignment(node)) return; // niente da mostrare
       if (!(value instanceof Arr)) {
-        // una funzione senza argomenti: non c'è nulla da mostrare
-        throw new APLError("SYNTAX ERROR", "Missing right argument", tokens[tokens.length - 1].pos);
+        // una funzione scritta da sola si mostra (un operatore invece no: gli mancano gli operandi)
+        const arrayTrain = node.type === "train" && node.tines[0].type === "array"; // 1+x con x funzione: serve ( )
+        if (value.operator || arrayTrain) throw new APLError("SYNTAX ERROR", "Missing right argument", tokens[tokens.length - 1].pos);
+        this.out.push(apl.functionText(node));
+        return;
       }
       const shyResult = this.shy && ["monadic", "dyadic", "name"].includes(node.type);
       if (!shyResult) this.out.push(this.display(value));
@@ -191,7 +247,7 @@
         for (const statement of apl.splitStatements(tokens)) {
           const node = apl.parseStatement(statement, this.parseContext());
           value = this.evaluate(node);
-          ended = node.type === "assign" || node.type === "assignIndex";
+          ended = isAssignment(node);
         }
       } catch (error) {
         if (error instanceof APLError) error.pos = null; // la posizione era nel testo, non nel sorgente
@@ -203,7 +259,10 @@
 
     /* Cosa il parser deve sapere del workspace: quali nomi sono funzioni. */
     parseContext() {
-      return { isFunction: (name) => this.isFunctionNameIn(this.scope, name) };
+      return {
+        isFunction: (name) => this.isFunctionNameIn(this.scope, name),
+        isOperator: (name) => this.operatorArityIn(this.scope, name),
+      };
     }
 
     /* Il testo che Dyalog stamperebbe per `value`: una riga di testo ciascuna, a capo compreso.
@@ -240,7 +299,7 @@
         case "const":
           return node.value;
         case "name":
-          return this.lookup(node.name);
+          return node.override || this.lookup(node.name); // `override`: vedi assignSelect
         case "assign":
           return this.assign(node);
         case "strand":
@@ -249,10 +308,17 @@
           return this.evaluateIndex(node);
         case "assignIndex":
           return this.assignIndex(node);
+        case "modAssign":
+          return this.modifiedAssign(node);
+        case "assignNames":
+          return this.assignNames(node);
+        case "assignSelect":
+          return this.assignSelect(node);
         case "fn":
         case "fnname":
         case "jot":
         case "derived":
+        case "axis":
         case "dfn":
         case "self":
         case "train":
@@ -290,10 +356,27 @@
         }
         case "jot":
           return apl.JOT;
-        case "derived":
-          return apl.operators[fnNode.op](this, fnNode.operands.map((operand) => this.resolveOperand(operand)));
+        case "derived": {
+          const operands = fnNode.operands.map((operand) => this.resolveOperand(operand));
+          if (!fnNode.userOp) return apl.operators[fnNode.op](this, operands);
+
+          // un operatore definito dall'utente: scritto per esteso o preso dal nome a cui è stato assegnato
+          let op = null;
+          if (fnNode.userOp.dfn) {
+            op = this.makeDfn(fnNode.userOp.dfn);
+          } else {
+            const scope = this.findScope(fnNode.userOp.name);
+            op = scope && scope.vars.get(fnNode.userOp.name);
+            if (!op || !op.operator) fail("VALUE ERROR", `Undefined name: ${fnNode.userOp.name}`);
+          }
+          return this.bindOperator(op, operands.map((operand) => (operand.array ? operand.array : operand)));
+        }
         case "dfn":
           return this.makeDfn(fnNode);
+        case "axis": {
+          const axis = this.arrayValue(this.evaluate(fnNode.axis));
+          return apl.axisFunction(this, fnNode.fn, axis, (n) => this.resolveFunction(n), (n) => this.resolveOperand(n));
+        }
         case "fnname": {
           const scope = this.findScope(fnNode.name);
           const value = scope && scope.vars.get(fnNode.name);
@@ -328,25 +411,49 @@
       const scope = this.findScope(name, from);
       const value = scope && scope.vars.get(name);
       // una funzione senza argomenti (niladica) si usa come un valore, non come funzione
-      return value !== undefined && value !== null && !(value instanceof Arr) && !value.niladic;
+      return value !== undefined && value !== null && !(value instanceof Arr) && !value.niladic && !value.operator;
+    }
+
+    /* Se `name` è un operatore (definito con una dfn che usa ⍺⍺ o ⍵⍵): 1 o 2 operandi, altrimenti 0. */
+    operatorArityIn(from, name) {
+      const scope = this.findScope(name, from);
+      const value = scope && scope.vars.get(name);
+      return value && !(value instanceof Arr) && value.operator ? value.operator : 0;
     }
 
     /* Una dfn scritta nel codice diventa una funzione che ricorda l'ambito in cui è nata. */
     makeDfn(node) {
       const definingScope = this.scope;
+      if (node.operator) return { operator: node.arity, node, definingScope }; // un operatore: si usa con degli operandi
+
       const fn = { dfn: node };
       fn.monadic = (x) => this.callDfn(node, definingScope, fn, null, x);
       fn.dyadic = (a, x) => this.callDfn(node, definingScope, fn, a, x);
       return fn;
     }
 
+    /* Un operatore definito dall'utente con i suoi operandi (funzioni oppure array): una funzione. */
+    bindOperator(op, operands) {
+      const fn = { dfn: op.node }; // come una dfn: il risultato può essere "shy"
+      const bound = { "⍺⍺": operands[0], "⍵⍵": operands[1] };
+      fn.monadic = (x) => this.callDfn(op.node, op.definingScope, fn, null, x, bound);
+      fn.dyadic = (a, x) => this.callDfn(op.node, op.definingScope, fn, a, x, bound);
+      return fn;
+    }
+
     /* Il corpo di una dfn si analizza alla prima chiamata, quando i nomi delle funzioni
-       che usa sono già definiti. */
-    dfnBody(node, definingScope) {
-      if (!node.body) {
-        node.body = apl.parseDfnBody(node.tokens, { isFunction: (name) => this.isFunctionNameIn(definingScope, name) });
+       che usa sono già definiti. Se è un operatore, ⍺⍺ e ⍵⍵ sono funzioni o array a seconda degli
+       operandi: ogni combinazione (F funzione, A array, - assente) si analizza a parte. */
+    dfnBody(node, definingScope, kinds = "--") {
+      node.bodies = node.bodies || {};
+      if (!node.bodies[kinds]) {
+        node.bodies[kinds] = apl.parseDfnBody(node.tokens, {
+          isFunction: (name) =>
+            name === "⍺⍺" ? kinds[0] === "F" : name === "⍵⍵" ? kinds[1] === "F" : this.isFunctionNameIn(definingScope, name),
+          isOperator: (name) => this.operatorArityIn(definingScope, name),
+        });
       }
-      return node.body;
+      return node.bodies[kinds];
     }
 
     /* Esegue una dfn. Dentro: ⍵ e ⍺ sono gli argomenti, i nomi assegnati sono locali, ⎕IO e le
@@ -354,11 +461,13 @@
        una guardia (cond : espressione) vera termina con quell'espressione; la prima istruzione
        che non è un'assegnazione termina con il suo valore. Se ci sono solo assegnazioni il
        risultato è l'ultima, ma "shy": non si stampa. */
-    callDfn(node, definingScope, self, left, right) {
-      const body = this.dfnBody(node, definingScope);
+    callDfn(node, definingScope, self, left, right, operands = null) {
+      const kind = (operand) => (operand === undefined ? "-" : operand instanceof Arr ? "A" : "F");
+      const body = this.dfnBody(node, definingScope, operands ? kind(operands["⍺⍺"]) + kind(operands["⍵⍵"]) : "--");
       const scope = new Scope(definingScope, self);
       scope.vars.set("⍵", right);
       if (left) scope.vars.set("⍺", left);
+      if (operands) for (const name of Object.keys(operands)) if (operands[name] !== undefined) scope.vars.set(name, operands[name]);
 
       const previousScope = this.scope;
       const savedSystem = { io: this.io, pp: this.pp, pw: this.pw, ct: this.ct };
@@ -370,7 +479,7 @@
           if (statement.guard && !this.guardPasses(statement)) continue;
 
           const value = this.evaluate(statement.expr);
-          const assignment = statement.expr.type === "assign" || statement.expr.type === "assignIndex";
+          const assignment = isAssignment(statement.expr);
 
           if (statement.guard || !assignment) {
             // il risultato di una dfn è un array (una funzione non si può restituire)
@@ -459,7 +568,10 @@
     }
 
     lookup(name) {
-      if (SYSTEM_VARIABLES[name]) return scalar(SYSTEM_VARIABLES[name].get(this));
+      if (SYSTEM_VARIABLES[name]) {
+        const value = SYSTEM_VARIABLES[name].get(this);
+        return value instanceof Arr ? value : scalar(value);
+      }
       if (name === "⎕" || name === "⍞") fail("NOT IMPLEMENTED", "funzionalità non ancora disponibile: l'input da ⎕ e ⍞");
       if (name.startsWith("⎕")) fail("VALUE ERROR", `Undefined name: ${name}`);
 
@@ -487,13 +599,80 @@
         if (!(value instanceof Arr)) fail("SYNTAX ERROR");
         this.out.push(this.display(value)); // ⎕←x mostra x subito
       } else if (SYSTEM_VARIABLES[node.name]) {
-        if (!(value instanceof Arr)) fail("SYNTAX ERROR");
+        if (!(value instanceof Arr) || !SYSTEM_VARIABLES[node.name].set) fail("SYNTAX ERROR");
         SYSTEM_VARIABLES[node.name].set(this, value);
       } else if (node.name.startsWith("⎕")) {
         fail("SYNTAX ERROR");
       } else {
         this.assignVariable(node.name, value);
       }
+      return value;
+    }
+
+    /* x f←y vale x←x f y; x[i] f←y vale x[i]←x[i] f y. Il lato destro si valuta per primo. */
+    modifiedAssign(node) {
+      const right = this.arrayValue(this.evaluate(node.expr));
+      const fn = this.resolveFunction(node.fn);
+      if (!fn.dyadic) fail("SYNTAX ERROR", "The function does not take a left argument");
+
+      const name = { type: "name", name: node.name, pos: node.namePos };
+      const current = this.arrayValue(this.evaluate(node.indices ? { type: "index", target: name, indices: node.indices, pos: node.namePos } : name));
+      const value = this.arrayValue(fn.dyadic(current, right));
+
+      const expr = { type: "const", value };
+      if (node.indices) this.assignIndex({ type: "assignIndex", name: node.name, indices: node.indices, expr, namePos: node.namePos, pos: node.pos });
+      else this.assignVariable(node.name, value);
+      return value;
+    }
+
+    /* (a b c)←1 2 3: ogni nome riceve un elemento. */
+    assignNames(node) {
+      const value = this.arrayValue(this.evaluate(node.expr));
+      if (value.rank > 1) fail("RANK ERROR");
+      if (value.count !== node.names.length) fail("LENGTH ERROR");
+      node.names.forEach((name, i) => this.assignVariable(name, apl.toArr(value.data[i])));
+      return value;
+    }
+
+    /* (2↑x)←9, (i⌷x)←v, (1 1⍉m)←0, ((x>2)/x)←0 ...: l'array da modificare è l'ultimo argomento a destra
+       della selezione (la x di 2↑x, ma non quella di x>2). Si valuta la selezione su un array di posizioni
+       (1, 2, 3, ...) al posto suo, e il risultato dice quali elementi cambiano. Per essere sicuri che la
+       funzione sia davvero una selezione (e non, per esempio, x+1) si valuta due volte, con posizioni diverse. */
+    assignSelect(node) {
+      const value = this.arrayValue(this.evaluate(node.expr));
+
+      let target = node.selection;
+      for (;;) {
+        if (target.type === "dyadic") target = target.right;
+        else if (target.type === "monadic") target = target.arg;
+        else if (target.type === "index") target = target.target;
+        else break;
+      }
+      if (target.type !== "name") fail("SYNTAX ERROR", "Unsupported assignment");
+
+      const current = this.lookup(target.name);
+      const SCALE = 1000003;
+      const select = (factor) => {
+        target.override = new Arr(current.shape.slice(), current.data.map((_, i) => (i + 1) * factor), 0);
+        try {
+          return this.arrayValue(this.evaluate(node.selection));
+        } finally {
+          delete target.override;
+        }
+      };
+      const first = select(1);
+      const second = select(SCALE);
+      const isSelection =
+        first.count === second.count && first.data.every((p, k) => typeof p === "number" && second.data[k] === p * SCALE);
+      if (!isSelection || first.data.some((p) => !Number.isInteger(p) || p < 0 || p > current.count)) fail("DOMAIN ERROR");
+      if (first.data.some((p) => p === 0)) fail("DOMAIN ERROR"); // un riempimento (come in 8↑x) non si può assegnare
+
+      if (value.rank > 0 && !(value.rank === first.rank && value.shape.every((n, i) => n === first.shape[i]))) {
+        fail(value.rank === first.rank ? "LENGTH ERROR" : "RANK ERROR");
+      }
+      const data = current.data.slice();
+      first.data.forEach((p, k) => (data[p - 1] = value.rank === 0 ? value.data[0] : value.data[k]));
+      this.assignVariable(target.name, new Arr(current.shape.slice(), data, current.proto));
       return value;
     }
 

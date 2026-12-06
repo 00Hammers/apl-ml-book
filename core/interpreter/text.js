@@ -71,6 +71,20 @@
     return ctx.execute(text.data.join(""));
   }
 
+  /* ⎕UCS: da caratteri a codici e viceversa (anche in array annidati). */
+  function ucs(x) {
+    const data = x.data.map((e) => {
+      if (e instanceof Arr) return ucs(e);
+      if (typeof e === "string") return e.codePointAt(0);
+      if (Number.isInteger(e) && e >= 0 && e <= 0x10ffff) return String.fromCodePoint(e);
+      return fail("DOMAIN ERROR");
+    });
+    return new Arr(x.shape.slice(), data, typeof data[0] === "string" ? " " : 0);
+  }
+
+  /* Le funzioni di sistema: stanno nel workspace come le funzioni dell'utente. */
+  apl.systemFunctions = { "⎕UCS": { monadic: ucs } };
+
   apl.primitives["⍕"] = { monadic: format, dyadic: formatWith };
   apl.primitives["⍎"] = { monadic: execute };
 })((window.APLBook = window.APLBook || {}));

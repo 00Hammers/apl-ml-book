@@ -27,11 +27,66 @@
 
   /* ---------- Power ---------- */
 
+  /* ---------- La funzione inversa, per f⍣¯1 ---------- */
+
+  const SELF_INVERSE = new Set(["+", "-", "÷", "⌽", "⊖", "⍉", "~"]); // f (f x) vale x
+  const INVERSE_OF = { "*": "⍟", "⍟": "*" };
+
+  /* Risolvere  a f x = y  per x: ogni regola ha (ops, a, y); ops.d chiama una diadica, ops.m una monadica. */
+  const LEFT_INVERSE = {
+    "+": (o, a, y) => o.d("-", y, a),
+    "-": (o, a, y) => o.d("-", a, y),
+    "×": (o, a, y) => o.d("÷", y, a),
+    "÷": (o, a, y) => o.d("÷", a, y),
+    "*": (o, a, y) => o.d("⍟", a, y), // a*x = y: x è il logaritmo in base a
+    "⍟": (o, a, y) => o.d("*", a, y),
+  };
+  /* Risolvere  x f b = y  per x. */
+  const RIGHT_INVERSE = {
+    "+": (o, b, y) => o.d("-", y, b),
+    "-": (o, b, y) => o.d("+", y, b),
+    "×": (o, b, y) => o.d("÷", y, b),
+    "÷": (o, b, y) => o.d("×", y, b),
+    "*": (o, b, y) => o.d("*", y, o.m("÷", b)), // x*b = y: la radice
+    "⍟": (o, b, y) => o.d("*", b, o.m("÷", y)),
+  };
+
+  /* L'inversa di una funzione: le primitive invertibili, quelle con un argomento legato (2∘× , -∘1)
+     e le loro composizioni. Per le altre (dfn comprese) è un DOMAIN ERROR. */
+  function inverseOf(ctx, f) {
+    const ops = {
+      m: (glyph, x) => apl.primitives[glyph].monadic(ctx, x),
+      d: (glyph, a, b) => apl.primitives[glyph].dyadic(ctx, a, b),
+    };
+
+    if (f.glyph) {
+      const glyph = f.glyph;
+      const inverse = SELF_INVERSE.has(glyph) ? glyph : INVERSE_OF[glyph];
+      const monadic = inverse ? (x) => ops.m(inverse, x) : null;
+      const dyadic = LEFT_INVERSE[glyph] ? (a, y) => LEFT_INVERSE[glyph](ops, a, y) : null;
+      if (monadic || dyadic) return { monadic, dyadic };
+    }
+    if (f.bound && f.bound.f.glyph) {
+      const { side, f: g, array } = f.bound;
+      const rule = (side === "left" ? LEFT_INVERSE : RIGHT_INVERSE)[g.glyph];
+      if (rule) return { monadic: (y) => rule(ops, array, y) };
+    }
+    if (f.composed) {
+      const outer = inverseOf(ctx, f.composed[0]);
+      const inner = inverseOf(ctx, f.composed[1]);
+      return { monadic: (y) => callMonadic(inner, callMonadic(outer, y)) };
+    }
+    return fail("DOMAIN ERROR");
+  }
+
   function power(ctx, [f, right]) {
     if (right.array) {
       if (right.array.count !== 1) fail("RANK ERROR"); // verificato con Dyalog
-      const times = toInteger(right.array.data[0], ctx);
-      if (times < 0) fail("DOMAIN ERROR");
+      let times = toInteger(right.array.data[0], ctx);
+      if (times < 0) {
+        f = inverseOf(ctx, f); // f⍣¯1 è l'inversa di f
+        times = -times;
+      }
 
       const repeat = (step) => (x) => {
         let value = x;

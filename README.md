@@ -73,6 +73,7 @@ Un file per ogni compito; ogni stadio aggiunge codice senza riscrivere quello pr
 | `shape.js` | Forma e ordine: `, ⍪ ⌽ ⊖ ⍉ ↑ ↓` e replicate/expand `/ \ ⌿ ⍀` |
 | `nested.js` | Annidamento: `≡ ≢ ⊂ ⊃ ⊆` |
 | `search.js` | Ricerca e selezione: `∊ ⍳ ~` (diadici), `⍋ ⍒ ⍸ ⌷` |
+| `axis.js` | L'asse `[k]` sulle funzioni: `⌽[1]`, `,[1.5]`, `+/[1]`, `⊂[1]`, `⊃[1]`, `1 0/[1]` |
 | `tradfn.js` | Funzioni tradizionali `∇ ... ∇` e strutture di controllo (compilate in istruzioni con salti) |
 | `random.js` | Numeri casuali: `?n` (roll) e `m?n` (deal) |
 | `operators.js` | Operatori: `/ \ ⌿ ⍀ ¨ ⍨`, prodotti `f.g` e `∘.f`, composizione `∘`, treni |
@@ -114,7 +115,19 @@ una voce, non toccare il valutatore.
 - **Treni** e programmazione tacita: `(f g)`, `(f g h)`, array a sinistra `(0⌈⊢)`, treni lunghi,
   `avg←+/÷≢`, `dev←⊢-+/÷≢`; con `⊢` e `⊣`
 - **Stampa degli array annidati**: un array dentro un altro ha un margine di spazio per lato
-  (`(1 2) 3` → ` 1 2  3`); matrici e livelli multipli sono ancora da verificare con Dyalog
+  (`(1 2) 3` → ` 1 2  3`), anche nelle matrici; un vettore annidato troppo largo si taglia a ⎕PW a caratteri
+- **L'asse** `[k]` su `⌽ ⊖ , ⍪ ⊂ ⊃ / ⌿ \ ⍀` e sulle riduzioni e scansioni (`+/[1]`); `,[1.5]` è il laminate.
+  Sulle funzioni scalari l'array più piccolo si estende lungo gli assi dati (`m+[1]v`, `m-[2 1]m`).
+  Manca su `↑ ↓ ⍉ ⍳` ecc. (NOT IMPLEMENTED)
+- **Assegnazioni**: modificata (`x+←1`, `x[2]+←10`, `m[1;]×←10`, anche con una dfn), a più nomi
+  (`(a b c)←1 2 3`) e selettiva (`(2↑x)←9`, `(1 1⍉m)←0`, `((x>2)/x)←0`: ogni funzione che seleziona o
+  riordina; una che calcola, come `(x+1)←0`, è un errore)
+- **Operatori definiti dall'utente**: una dfn che usa `⍺⍺` (e `⍵⍵`) è un operatore, anche con un nome
+  (`twice←{⍺⍺ ⍺⍺ ⍵}`); gli operandi sono funzioni o array
+- **La funzione inversa** `f⍣¯1`: le primitive invertibili (`+ - ÷ * ⍟ ⌽ ⊖ ⍉ ~`), le funzioni con un argomento
+  legato (`(2∘×)⍣¯1`, `(10∘-)⍣¯1`) e le loro composizioni
+- **Stampa di una funzione** scritta da sola: `{⍵}`, `+/`; con un nome ` ∇f `
+- **Funzioni di sistema** `⎕A ⎕D ⎕TS` (sola lettura) e `⎕UCS`
 - **Composizione** `f∘g` e legatura di un argomento `f∘2`, `2∘g`
 - **Funzioni tradizionali** `∇ r←a nome b;locale ... ∇`: monadiche, diadiche e senza argomenti,
   risultato `{r}←` che non si stampa, variabili locali dichiarate nell'intestazione (le altre sono
@@ -125,10 +138,10 @@ una voce, non toccare il valutatore.
 
 ### Cosa manca (arriverà negli stadi successivi)
 
-La modifica con operatore (`x[2]+←1`) e l'assegnazione selettiva, gli operatori definiti
-dall'utente (`⍺⍺ ⍵⍵`), le parole chiave `:Trap`, `:Hold`, `:With`, `:AndIf`, `:OrIf`, la stampa di una
-funzione (`f` da solo), la funzione inversa (`f⍣¯1`). Le primitive ci sono tutte. Dove manca
-qualcosa l'interprete risponde `NOT IMPLEMENTED` con il nome della funzionalità.
+Le parole chiave `:Trap`, `:Hold`, `:With`, `:AndIf`, `:OrIf` (gestione degli errori, thread, namespace:
+non servono al libro), i numeri complessi (`1J2`), le altre funzioni di sistema (`⎕FMT`, `⎕DL`, ...), l'asse su
+`↑ ↓ ⍉ ⍳`. Le primitive ci sono tutte. Dove manca qualcosa l'interprete risponde `NOT IMPLEMENTED` con il
+nome della funzionalità.
 
 Funzioni tradizionali: `:For` percorre gli elementi di un array uno alla volta, in ordine di righe
 (Dyalog potrebbe fare diversamente sulle matrici); una funzione senza argomenti con risultato si usa
@@ -286,11 +299,12 @@ Nessuna dipendenza da rete. Due componenti di terzi sono inclusi come copia loca
 - [x] Interprete, stadio 1: tokenizer, parser, array, funzioni scalari, `⍴` `⍳`, output semplice
 - [x] Interprete, stadio 2 (prima consegna): operatori, prodotti interno ed esterno, primitive strutturali
 - [x] Interprete, stadio 2 (seconda consegna): indicizzazione `[;]`, `?` e `⎕RL`
-- [x] Stampa degli array annidati (regola verificata sui vettori; matrici e livelli multipli da verificare)
+- [x] Stampa degli array annidati (verificata sui vettori e sulle matrici; restano da verificare rango 3 e matrici ampie)
 - [x] Interprete, stadio 3, prima parte: dfn con guardie, treni e programmazione tacita, composizione
 - [x] Interprete, stadio 3, seconda parte: `⍣ ⍤ ⌸ @ ⍥` e le primitive rimaste (`∪ ∩ ⊥ ⊤ ⌹ ⍕ ⍎ ⍷`)
 - [x] Interprete, stadio 4: funzioni tradizionali e strutture di controllo
 - [x] Interprete, stadio 5: stampa degli array annidati (la rifinitura segue le liste `stage4` e `stage5` di Dyalog)
+- [x] Interprete, stadio 6: assegnazioni modificata, selettiva e a più nomi; operatori `⍺⍺ ⍵⍵`; `f⍣¯1`; stampa di funzioni; `⎕A ⎕D ⎕TS ⎕UCS`; asse sulle funzioni scalari (lista `stage6` di Dyalog)
 - [ ] Capitolo 0 e successivi
 
 ## Numeri casuali

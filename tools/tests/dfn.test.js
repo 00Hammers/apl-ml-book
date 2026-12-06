@@ -191,8 +191,8 @@ test("errori dentro una dfn: la riga è quella in cui si trova il codice", () =>
 
 test("una funzione usata dove serve un array: SYNTAX ERROR", () => {
   eqAll([
-    ["{⍵}", "SYNTAX ERROR: Missing right argument\n      {⍵}\n        ∧"],
-    ["f←{⍵} ⋄ f", "SYNTAX ERROR: Missing right argument\n      f←{⍵} ⋄ f\n              ∧"],
+    ["{⍵}", "{⍵}"], // una funzione scritta da sola si mostra (verificato con Dyalog)
+    ["f←{⍵} ⋄ f", " ∇f "], // una funzione con un nome si mostra
   ]);
   assert.ok(session("1+{⍵}").startsWith("SYNTAX ERROR"));
   assert.ok(session("f←{⍵} ⋄ 1 2,f").startsWith("SYNTAX ERROR"));
@@ -200,7 +200,5 @@ test("una funzione usata dove serve un array: SYNTAX ERROR", () => {
 });
 
 test("le funzionalità non ancora disponibili", () => {
-  assert.ok(session("{⍺⍺ ⍵}").startsWith("NOT IMPLEMENTED"));
-  assert.ok(session("{⍵⍵}").startsWith("NOT IMPLEMENTED"));
   assert.ok(session("{:If ⍵}1").startsWith("SYNTAX ERROR")); // nelle dfn non ci sono strutture di controllo
 });

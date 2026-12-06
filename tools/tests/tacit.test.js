@@ -108,9 +108,9 @@ test("treni e dfn insieme", () => {
 
 test("errori con i treni", () => {
   eqAll([
-    ["(+)", "SYNTAX ERROR: Missing right argument\n      (+)\n        ∧"],
+    ["(+)", "+"], // una funzione da sola si mostra
   ]);
   assert.ok(session("x←+ ⋄ 1+x").startsWith("SYNTAX ERROR")); // una funzione dove serve un array
-  assert.ok(session("(1 2 3∘×)").startsWith("SYNTAX ERROR")); // niente argomento
+  eq("(1 2 3∘×)", "1 2 3∘×"); // una funzione senza argomento si mostra
   assert.ok(session("(+∘)").startsWith("SYNTAX ERROR"));
 });

@@ -253,10 +253,13 @@
 
   /* ---------- Registrazione delle primitive ---------- */
 
+  apl.scalarGlyphs = new Set(); // i glifi delle funzioni scalari (servono all'asse: m+[1]v)
   for (const [glyph, kernel] of Object.entries(MONADIC)) {
     (apl.primitives[glyph] = apl.primitives[glyph] || {}).monadic = pervadeMonadic(kernel);
+    apl.scalarGlyphs.add(glyph);
   }
   for (const [glyph, kernel] of Object.entries(DYADIC)) {
     (apl.primitives[glyph] = apl.primitives[glyph] || {}).dyadic = pervadeDyadic(kernel);
+    apl.scalarGlyphs.add(glyph);
   }
 })((window.APLBook = window.APLBook || {}));
