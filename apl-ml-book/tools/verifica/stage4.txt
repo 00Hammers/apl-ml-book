@@ -1,0 +1,362 @@
+⍝ ===== STADIO 4: funzioni tradizionali e strutture di controllo =====
+⍝ Si esegue con: bash tools/verifica.sh stage4
+⍝ Le funzioni ∇ ... ∇ sono tradotte in ⎕FX: Dyalog risponde con il nome della funzione.
+⍝ [?] segna i punti di cui sono meno sicuro.
+
+⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+
+⍝ ----- 1. Funzioni diadiche, monadiche, senza argomenti -----
+∇ r←a somma b
+  r←a+b
+∇
+1 somma 2
+1 2 3 somma 10
+1 2 3 somma¨4 5 6
+somma/1 2 3 4
+∇ r←quad x
+  r←x×x
+∇
+quad 5
+quad¨1 2 3
++/quad 1 2 3
+{quad ⍵+1}5
+∇ saluta
+  'ciao'
+∇
+saluta
+∇ r←uno
+  r←1
+∇
+1+uno
+⍝ ----- 2. Il risultato: shy, assente, mai assegnato -----
+∇ {r}←setx v
+  x←v
+  r←v
+∇
+setx 5
+x
+1+setx 7
+∇ nothing
+  y←1
+∇
+nothing
+y
+⍝ [?] sotto: usare come valore una funzione senza risultato, e una il cui risultato non è assegnato
+1+nothing
+z←nothing
+∇ r←noval
+∇
+noval
+⍝ ----- 3. Le espressioni dentro una funzione stampano -----
+∇ show
+  1 2 3
+  x←4
+  x+1
+∇
+show
+∇ r←f
+  'dentro'
+  r←1
+∇
+f
+⍝ ----- 4. Variabili locali, globali, ambito dinamico -----
+∇ r←loc n;t
+  t←n×2
+  r←t+1
+∇
+loc 3
+t
+g←10
+∇ bump
+  g←g+1
+∇
+bump
+bump
+g
+∇ r←locg;g
+  g←1
+  r←g
+∇
+locg
+g
+∇ r←outer n;k
+  k←n
+  r←inner 1
+∇
+∇ r←inner m
+  r←m+k
+∇
+outer 100
+∇ mk
+  nuova←5
+∇
+mk
+nuova
+∇ r←arg x
+  r←x
+  x←99
+∇
+x←1
+arg 5
+x
+x←5
+∇ r←shadow;x
+  r←x
+∇
+shadow
+⍝ ----- 5. ⎕IO e le variabili di sistema -----
+∇ r←idx;⎕IO
+  ⎕IO←0
+  r←⍳3
+∇
+idx
+⍳3
+∇ setio
+  ⎕IO←0
+∇
+setio
+⍳3
+⎕IO←1
+⍝ ----- 6. :If :ElseIf :Else :EndIf -----
+∇ r←sign x
+  :If x>0
+    r←1
+  :ElseIf x<0
+    r←¯1
+  :Else
+    r←0
+  :EndIf
+∇
+sign 5
+sign ¯3
+sign 0
+∇ r←nest x
+  r←0
+  :If x>0
+    :If x>10
+      r←2
+    :Else
+      r←1
+    :EndIf
+  :EndIf
+∇
+nest 5
+nest 50
+nest ¯1
+⍝ ----- 7. :While e :Repeat -----
+∇ r←sumto n;i
+  r←0 ⋄ i←1
+  :While i≤n
+    r←r+i
+    i←i+1
+  :EndWhile
+∇
+sumto 100
+sumto 0
+∇ r←pow2 n
+  r←1
+  :Repeat
+    r←r×2
+  :Until r>n
+∇
+pow2 100
+⍝ ----- 8. :For -----
+∇ r←total v;e
+  r←0
+  :For e :In v
+    r←r+e
+  :EndFor
+∇
+total 1 2 3 4
+total ⍬
+∇ r←sq3;i
+  r←⍬
+  :For i :In ⍳3
+    r←r,i×i
+  :EndFor
+∇
+sq3
+∇ r←rev s;c
+  r←''
+  :For c :In s
+    r←c,r
+  :EndFor
+∇
+rev 'abc'
+⍝ [?] sotto: :For su una matrice (per elementi o per righe?) e su un array annidato
+∇ r←each m;e
+  r←0
+  :For e :In m
+    r←r+1
+  :EndFor
+∇
+each 2 3⍴⍳6
+each (1 2)(3 4 5)
+⍝ ----- 9. :Select -----
+∇ r←name n
+  :Select n
+  :Case 1
+    r←'uno'
+  :Case 2
+    r←'due'
+  :CaseList 3 4 5
+    r←'tanti'
+  :Else
+    r←'boh'
+  :EndSelect
+∇
+name 1
+name 2
+name 4
+name 9
+∇ r←txt s
+  r←0
+  :Select s
+  :Case 'sì'
+    r←1
+  :EndSelect
+∇
+txt 'sì'
+txt 'no'
+⍝ ----- 10. :Leave, :Continue, :Return -----
+∇ r←firstbig v;e
+  r←0
+  :For e :In v
+    :If e<10
+      :Continue
+    :EndIf
+    r←e
+    :Leave
+  :EndFor
+∇
+firstbig 3 7 12 5 30
+∇ r←early x
+  r←1
+  :If x>0
+    :Return
+  :EndIf
+  r←2
+∇
+early 5
+early ¯5
+∇ r←pairs;i;j
+  r←0
+  :For i :In 1 2 3
+    :For j :In 1 2 3
+      :If j>i
+        :Leave
+      :EndIf
+      r←r+1
+    :EndFor
+  :EndFor
+∇
+pairs
+∇ r←odds;i
+  r←0 ⋄ i←0
+  :Repeat
+    i←i+1
+    :If 2|i
+      :Continue
+    :EndIf
+    r←r+i
+  :Until i≥6
+∇
+odds
+⍝ ----- 11. Etichette e salti -----
+∇ r←count n
+  r←0
+L: r←r+1
+  →(r<n)/L
+∇
+count 5
+count 1
+∇ r←stop
+  r←1
+  →0
+  r←2
+∇
+stop
+∇ r←skip
+  r←1
+  →⍬
+  r←r+1
+∇
+skip
+∇ r←line4
+  r←1
+  →4
+  r←2
+  r←r+10
+∇
+line4
+∇ r←lab
+  r←1
+  →End
+  r←2
+End: r←r+10
+∇
+lab
+∇ r←goto
+  r←0
+  :GoTo 4
+  r←5
+  r←r+1
+∇
+goto
+⍝ ----- 12. Ricorsione -----
+∇ r←fact n
+  :If n≤1
+    r←1
+  :Else
+    r←n×fact n-1
+  :EndIf
+∇
+fact 10
+∇ r←fib n
+  :If n<2
+    r←n
+  :Else
+    r←(fib n-1)+fib n-2
+  :EndIf
+∇
+fib 15
+⍝ ----- 13. Errori nel corpo e nelle condizioni -----
+∇ r←bad x
+  r←1÷x
+∇
+bad 0
+∇ r←und
+  r←1
+  undefined+1
+∇
+und
+∇ cnd1
+  :If 2
+    1
+  :EndIf
+∇
+cnd1
+∇ cnd2
+  :If 1 0
+    1
+  :EndIf
+∇
+cnd2
+∇ cnd3
+  :While 'a'
+  :EndWhile
+∇
+cnd3
+⍝ ----- 14. Ridefinire, nome già usato, parole chiave fuori da una funzione -----
+∇ r←redef x
+  r←1
+∇
+redef 0
+∇ r←redef x
+  r←2
+∇
+redef 0
+v←5
+redef←5
+⍝ parola chiave fuori da una funzione
+:If 1

@@ -1,0 +1,239 @@
+⍝ ===== STADIO 2, seconda consegna: indicizzazione e numeri casuali =====
+⍝ Si esegue con: bash tools/verifica.sh stage2b
+⍝ I numeri casuali non si possono confrontare: qui si controllano forme, intervalli e proprietà.
+⍝ [?] segna i punti di cui sono meno sicuro.
+
+⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+
+⍝ ----- 1. Indicizzare un vettore -----
+x←10 20 30 40
+x[2]
+x[2 4]
+x[4 1 1]
+x[⍳2]
+x[⌽⍳4]
+x[1+1]
+x[⍴x]
+x[]
+x[⍬]
+⍴x[⍬]
+x[2 2⍴1 2 3 4]
+⍴x[2 2⍴1 2 3 4]
+⍴x[2]
+y←3 1 2
+y[⍋y]
+y[⍒y]
+'hello'[1 5]
+(⍳5)[3]
+1 2 3[2]
+'abc'[2]
+(1 2 3)[2]
+⍝ ----- 2. Indicizzare una matrice e array di rango 3 -----
+m←3 3⍴⍳9
+m[2;3]
+m[;1]
+m[1;]
+m[2 3;1 2]
+m[;]
+m[3 1;]
+m[2;][3]
+m[;2][2]
+⍴m[1;1]
+⍴m[1;]
+⍴m[⍳2;⍳3]
+a←2 3 4⍴⍳24
+a[2;3;4]
+a[1;2;]
+a[;1;1]
+a[2;;1]
+⍴a[;;1]
+⍝ ----- 3. ⎕IO←0 -----
+⎕IO←0
+x[0]
+x[⍳4]
+m[0;0]
+m[2;2]
+⎕IO←1
+⍝ ----- 4. Indicizzazione dentro le espressioni -----
+x[2]+x[3]
+x[1]×x[2 3]
+x⍳40
+x[x⍳40]
++/m[;1]
+⌽x[⍳3]
+⍝ ----- 5. Assegnazione indicizzata -----
+x[2]←99
+x
+x[2 4]←7 8
+x
+x[2 3]←0
+x
+x[]←5
+x
+x←10 20 30 40
+x[2]←x[1]
+x
+x[⌽⍳4]←1 2 3 4
+x
+s←'hello'
+s[1]←'J'
+s
+x[2]←'a'
+x
+⍴x
+x←1 2 3
+x[2]←⍬⍴7
+x
+m←3 3⍴⍳9
+m[2;3]←0
+m
+m[1;]←0
+m
+m[;1]←10 20 30
+m
+m[1 2;1 2]←2 2⍴9 8 7 6
+m
+m[2;]←m[1;]
+m
+x←1 2 3
+y←x
+x[1]←9
+y
+x
+z←x[1]←5
+z
+1+x[2]←10
+x
+x[1]←5
+⍝ ----- 6. Errori di indicizzazione (messaggio, riga, posizione del ∧) -----
+x←1 2 3
+m←2 2⍴⍳4
+x[9]
+x[0]
+x[4 1]
+m[1]
+x[1;2]
+m[3;1]
+m[1;3]
+5[1]
+x[1.5]
+x['a']
+x[1 'a']
+y[1]
+x [ 9 ]
+m[;;]
+m[]
+⍝ ----- 7. Errori nell'assegnazione indicizzata -----
+q[1]←2
+x[9]←0
+x[0]←0
+x[1 2]←1 2 3
+x[1 2 3]←1 2
+m[1]←0
+m[1;]←1 2 3
+m[1;]←2 2⍴0
+m[1;1]←1 2
+x['a']←0
+x[1.5]←0
+⍝ ----- 8. Errori di sintassi con le parentesi quadre -----
+x[1
+x[1]]
+[1]
+x[1;
+x[1]←
+(x)[1]←2
+x[1][2]←3
+1+[2]
+x[1;;]
+x[;]
+⍝ ----- 9. Numeri casuali: forma, intervallo, proprietà -----
+⍴?5
+⍴?3 4⍴6
+⍴?2 3⍴10
+?5⍴1
+?1 1 1
+⎕IO←0
+?5⍴1
+⎕IO←1
+r←?1000⍴10
+(⌊/r),⌈/r
+∧/r=⌊r
+r←?100⍴0
+∧/(r>0)∧r<1
+r←?100⍴6
+∧/(r≥1)∧r≤6
+(?10)∊⍳10
+⍴?0⍴5
+⍴?⍬
+⍝ ----- 10. ⎕RL: seme e riproducibilità -----
+⎕RL←7
+a←?10⍴100
+⎕RL←7
+b←?10⍴100
+a≡b
+⎕RL←8
+b←?10⍴100
+a≡b
+⎕RL←7
+⎕RL
+⍝ [?] sotto: ⎕RL cambia a ogni numero estratto?
+x←?10
+⎕RL=7
+⎕RL←7
+c←3?10
+⎕RL←7
+d←3?10
+c≡d
+⍝ [?] sotto: limiti del seme
+⎕RL←2147483646
+⎕RL←2147483647
+⎕RL←0
+⎕RL←1
+⎕RL←1.5
+⎕RL←¯1
+⎕RL←'a'
+⎕RL←1 2
+⍝ ----- 11. m?n: mazzo mescolato -----
+⍴5?10
+x←5?5
+(⍳5)≡(⊂⍋x)⌷x
+y←6?10
+∧/(y≥1)∧y≤10
+y←8?10
+s←(⊂⍋y)⌷y
+∧/0≠2-/s
+⍴0?5
+⍴1?1
+⍴100?100
+x←100?100
+(⍳100)≡(⊂⍋x)⌷x
+⎕IO←0
+x←5?5
+(⍳5)≡(⊂⍋x)⌷x
+⎕IO←1
+⍝ ----- 12. Errori di ? -----
+?¯1
+?2.5
+?'a'
+10?5
+¯1?5
+1 2?5
+2.5?5
+'a'?5
+5?'a'
+5?¯1
+⍝ ----- 13. Idiomi -----
+⎕RL←42
+p←10?10
+train←p[⍳7]
+test←p[7+⍳3]
+(≢train),(≢test)
+(⍳10)≡(⊂⍋train,test)⌷train,test
+v←5 3 8 1
+v[1 2]←v[2 1]
+v
+w←3 3⍴⍳9
+w[;1]←w[;1]×2
+w
+w[2;]←w[2;]-1
+w

@@ -1,0 +1,270 @@
+⎕←'@@1 ⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80'
+⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+⎕←'@@2 ∇ r←a somma b'
+⎕FX ,¨'r←a somma b' '  r←a+b'
+⎕←'@@3 1 somma 2'
+1 somma 2
+⎕←'@@4 1 2 3 somma 10'
+1 2 3 somma 10
+⎕←'@@5 1 2 3 somma¨4 5 6'
+1 2 3 somma¨4 5 6
+⎕←'@@6 somma/1 2 3 4'
+somma/1 2 3 4
+⎕←'@@7 ∇ r←quad x'
+⎕FX ,¨'r←quad x' '  r←x×x'
+⎕←'@@8 quad 5'
+quad 5
+⎕←'@@9 quad¨1 2 3'
+quad¨1 2 3
+⎕←'@@10 +/quad 1 2 3'
++/quad 1 2 3
+⎕←'@@11 {quad ⍵+1}5'
+{quad ⍵+1}5
+⎕←'@@12 ∇ saluta'
+⎕FX ,¨'saluta' '  ''ciao'''
+⎕←'@@13 saluta'
+saluta
+⎕←'@@14 ∇ r←uno'
+⎕FX ,¨'r←uno' '  r←1'
+⎕←'@@15 1+uno'
+1+uno
+⎕←'@@16 ∇ {r}←setx v'
+⎕FX ,¨'{r}←setx v' '  x←v' '  r←v'
+⎕←'@@17 setx 5'
+setx 5
+⎕←'@@18 x'
+x
+⎕←'@@19 1+setx 7'
+1+setx 7
+⎕←'@@20 ∇ nothing'
+⎕FX ,¨'nothing' '  y←1'
+⎕←'@@21 nothing'
+nothing
+⎕←'@@22 y'
+y
+⎕←'@@23 1+nothing'
+1+nothing
+⎕←'@@24 z←nothing'
+z←nothing
+⎕←'@@25 ∇ r←noval'
+⎕FX ,'r←noval'
+⎕←'@@26 noval'
+noval
+⎕←'@@27 ∇ show'
+⎕FX ,¨'show' '  1 2 3' '  x←4' '  x+1'
+⎕←'@@28 show'
+show
+⎕←'@@29 ∇ r←f'
+⎕FX ,¨'r←f' '  ''dentro''' '  r←1'
+⎕←'@@30 f'
+f
+⎕←'@@31 ∇ r←loc n;t'
+⎕FX ,¨'r←loc n;t' '  t←n×2' '  r←t+1'
+⎕←'@@32 loc 3'
+loc 3
+⎕←'@@33 t'
+t
+⎕←'@@34 g←10'
+g←10
+⎕←'@@35 ∇ bump'
+⎕FX ,¨'bump' '  g←g+1'
+⎕←'@@36 bump'
+bump
+⎕←'@@37 bump'
+bump
+⎕←'@@38 g'
+g
+⎕←'@@39 ∇ r←locg;g'
+⎕FX ,¨'r←locg;g' '  g←1' '  r←g'
+⎕←'@@40 locg'
+locg
+⎕←'@@41 g'
+g
+⎕←'@@42 ∇ r←outer n;k'
+⎕FX ,¨'r←outer n;k' '  k←n' '  r←inner 1'
+⎕←'@@43 ∇ r←inner m'
+⎕FX ,¨'r←inner m' '  r←m+k'
+⎕←'@@44 outer 100'
+outer 100
+⎕←'@@45 ∇ mk'
+⎕FX ,¨'mk' '  nuova←5'
+⎕←'@@46 mk'
+mk
+⎕←'@@47 nuova'
+nuova
+⎕←'@@48 ∇ r←arg x'
+⎕FX ,¨'r←arg x' '  r←x' '  x←99'
+⎕←'@@49 x←1'
+x←1
+⎕←'@@50 arg 5'
+arg 5
+⎕←'@@51 x'
+x
+⎕←'@@52 x←5'
+x←5
+⎕←'@@53 ∇ r←shadow;x'
+⎕FX ,¨'r←shadow;x' '  r←x'
+⎕←'@@54 shadow'
+shadow
+⎕←'@@55 ∇ r←idx;⎕IO'
+⎕FX ,¨'r←idx;⎕IO' '  ⎕IO←0' '  r←⍳3'
+⎕←'@@56 idx'
+idx
+⎕←'@@57 ⍳3'
+⍳3
+⎕←'@@58 ∇ setio'
+⎕FX ,¨'setio' '  ⎕IO←0'
+⎕←'@@59 setio'
+setio
+⎕←'@@60 ⍳3'
+⍳3
+⎕←'@@61 ⎕IO←1'
+⎕IO←1
+⎕←'@@62 ∇ r←sign x'
+⎕FX ,¨'r←sign x' '  :If x>0' '    r←1' '  :ElseIf x<0' '    r←¯1' '  :Else' '    r←0' '  :EndIf'
+⎕←'@@63 sign 5'
+sign 5
+⎕←'@@64 sign ¯3'
+sign ¯3
+⎕←'@@65 sign 0'
+sign 0
+⎕←'@@66 ∇ r←nest x'
+⎕FX ,¨'r←nest x' '  r←0' '  :If x>0' '    :If x>10' '      r←2' '    :Else' '      r←1' '    :EndIf' '  :EndIf'
+⎕←'@@67 nest 5'
+nest 5
+⎕←'@@68 nest 50'
+nest 50
+⎕←'@@69 nest ¯1'
+nest ¯1
+⎕←'@@70 ∇ r←sumto n;i'
+⎕FX ,¨'r←sumto n;i' '  r←0 ⋄ i←1' '  :While i≤n' '    r←r+i' '    i←i+1' '  :EndWhile'
+⎕←'@@71 sumto 100'
+sumto 100
+⎕←'@@72 sumto 0'
+sumto 0
+⎕←'@@73 ∇ r←pow2 n'
+⎕FX ,¨'r←pow2 n' '  r←1' '  :Repeat' '    r←r×2' '  :Until r>n'
+⎕←'@@74 pow2 100'
+pow2 100
+⎕←'@@75 ∇ r←total v;e'
+⎕FX ,¨'r←total v;e' '  r←0' '  :For e :In v' '    r←r+e' '  :EndFor'
+⎕←'@@76 total 1 2 3 4'
+total 1 2 3 4
+⎕←'@@77 total ⍬'
+total ⍬
+⎕←'@@78 ∇ r←sq3;i'
+⎕FX ,¨'r←sq3;i' '  r←⍬' '  :For i :In ⍳3' '    r←r,i×i' '  :EndFor'
+⎕←'@@79 sq3'
+sq3
+⎕←'@@80 ∇ r←rev s;c'
+⎕FX ,¨'r←rev s;c' '  r←''''' '  :For c :In s' '    r←c,r' '  :EndFor'
+⎕←'@@81 rev ''abc'''
+rev 'abc'
+⎕←'@@82 ∇ r←each m;e'
+⎕FX ,¨'r←each m;e' '  r←0' '  :For e :In m' '    r←r+1' '  :EndFor'
+⎕←'@@83 each 2 3⍴⍳6'
+each 2 3⍴⍳6
+⎕←'@@84 each (1 2)(3 4 5)'
+each (1 2)(3 4 5)
+⎕←'@@85 ∇ r←name n'
+⎕FX ,¨'r←name n' '  :Select n' '  :Case 1' '    r←''uno''' '  :Case 2' '    r←''due''' '  :CaseList 3 4 5' '    r←''tanti''' '  :Else' '    r←''boh''' '  :EndSelect'
+⎕←'@@86 name 1'
+name 1
+⎕←'@@87 name 2'
+name 2
+⎕←'@@88 name 4'
+name 4
+⎕←'@@89 name 9'
+name 9
+⎕←'@@90 ∇ r←txt s'
+⎕FX ,¨'r←txt s' '  r←0' '  :Select s' '  :Case ''sì''' '    r←1' '  :EndSelect'
+⎕←'@@91 txt ''sì'''
+txt 'sì'
+⎕←'@@92 txt ''no'''
+txt 'no'
+⎕←'@@93 ∇ r←firstbig v;e'
+⎕FX ,¨'r←firstbig v;e' '  r←0' '  :For e :In v' '    :If e<10' '      :Continue' '    :EndIf' '    r←e' '    :Leave' '  :EndFor'
+⎕←'@@94 firstbig 3 7 12 5 30'
+firstbig 3 7 12 5 30
+⎕←'@@95 ∇ r←early x'
+⎕FX ,¨'r←early x' '  r←1' '  :If x>0' '    :Return' '  :EndIf' '  r←2'
+⎕←'@@96 early 5'
+early 5
+⎕←'@@97 early ¯5'
+early ¯5
+⎕←'@@98 ∇ r←pairs;i;j'
+⎕FX ,¨'r←pairs;i;j' '  r←0' '  :For i :In 1 2 3' '    :For j :In 1 2 3' '      :If j>i' '        :Leave' '      :EndIf' '      r←r+1' '    :EndFor' '  :EndFor'
+⎕←'@@99 pairs'
+pairs
+⎕←'@@100 ∇ r←odds;i'
+⎕FX ,¨'r←odds;i' '  r←0 ⋄ i←0' '  :Repeat' '    i←i+1' '    :If 2|i' '      :Continue' '    :EndIf' '    r←r+i' '  :Until i≥6'
+⎕←'@@101 odds'
+odds
+⎕←'@@102 ∇ r←count n'
+⎕FX ,¨'r←count n' '  r←0' 'L: r←r+1' '  →(r<n)/L'
+⎕←'@@103 count 5'
+count 5
+⎕←'@@104 count 1'
+count 1
+⎕←'@@105 ∇ r←stop'
+⎕FX ,¨'r←stop' '  r←1' '  →0' '  r←2'
+⎕←'@@106 stop'
+stop
+⎕←'@@107 ∇ r←skip'
+⎕FX ,¨'r←skip' '  r←1' '  →⍬' '  r←r+1'
+⎕←'@@108 skip'
+skip
+⎕←'@@109 ∇ r←line4'
+⎕FX ,¨'r←line4' '  r←1' '  →4' '  r←2' '  r←r+10'
+⎕←'@@110 line4'
+line4
+⎕←'@@111 ∇ r←lab'
+⎕FX ,¨'r←lab' '  r←1' '  →End' '  r←2' 'End: r←r+10'
+⎕←'@@112 lab'
+lab
+⎕←'@@113 ∇ r←goto'
+⎕FX ,¨'r←goto' '  r←0' '  :GoTo 4' '  r←5' '  r←r+1'
+⎕←'@@114 goto'
+goto
+⎕←'@@115 ∇ r←fact n'
+⎕FX ,¨'r←fact n' '  :If n≤1' '    r←1' '  :Else' '    r←n×fact n-1' '  :EndIf'
+⎕←'@@116 fact 10'
+fact 10
+⎕←'@@117 ∇ r←fib n'
+⎕FX ,¨'r←fib n' '  :If n<2' '    r←n' '  :Else' '    r←(fib n-1)+fib n-2' '  :EndIf'
+⎕←'@@118 fib 15'
+fib 15
+⎕←'@@119 ∇ r←bad x'
+⎕FX ,¨'r←bad x' '  r←1÷x'
+⎕←'@@120 bad 0'
+bad 0
+⎕←'@@121 ∇ r←und'
+⎕FX ,¨'r←und' '  r←1' '  undefined+1'
+⎕←'@@122 und'
+und
+⎕←'@@123 ∇ cnd1'
+⎕FX ,¨'cnd1' '  :If 2' '    1' '  :EndIf'
+⎕←'@@124 cnd1'
+cnd1
+⎕←'@@125 ∇ cnd2'
+⎕FX ,¨'cnd2' '  :If 1 0' '    1' '  :EndIf'
+⎕←'@@126 cnd2'
+cnd2
+⎕←'@@127 ∇ cnd3'
+⎕FX ,¨'cnd3' '  :While ''a''' '  :EndWhile'
+⎕←'@@128 cnd3'
+cnd3
+⎕←'@@129 ∇ r←redef x'
+⎕FX ,¨'r←redef x' '  r←1'
+⎕←'@@130 redef 0'
+redef 0
+⎕←'@@131 ∇ r←redef x'
+⎕FX ,¨'r←redef x' '  r←2'
+⎕←'@@132 redef 0'
+redef 0
+⎕←'@@133 v←5'
+v←5
+⎕←'@@134 redef←5'
+redef←5
+⎕←'@@135 :If 1'
+:If 1

@@ -1,0 +1,272 @@
+⍝ ===== STADIO 1: lista di verifica contro Dyalog =====
+⍝ Si esegue con: tools/verifica.sh stage1   (vedi il README)
+⍝ Le righe che iniziano con ⍝ sono solo titoli. [?] segna i punti di cui sono meno sicuro.
+
+⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+
+⍝ ----- 1. Numeri e formato -----
+1 2 3
+¯5 3.5 0
+0.1+0.2
+÷3
+÷3 7
+100×1.1
+1 ¯2.5 3E10
+123456789.123
+1E10
+1E15
+1E18
+⍝ [?] sotto: confine degli interi a 32 bit e float con 10 cifre o meno
+2147483647
+2147483648
+3E9
+123456789012
+¯3E10
+1E10+1
+⍝ [?] sotto: dove passa da intero a notazione scientifica
+1E19
+2*62
+2*63
+2*100
+1.5E300
+⍝ [?] sotto: soglia della notazione scientifica per i numeri piccoli
+1E¯5
+1E¯6
+1E¯7
+1.5E¯10
+⍝ [?] sotto: numeri con più cifre intere di ⎕PP
+12345678901.5
+1234567890.5
+
+⍝ ----- 2. Aritmetica -----
+1 2 3+4 5 6
+10-3
+3-10
+-5
+--3
+×¯4 0 9
+7÷2
+0÷0
+2*10
+2*¯1
+0*0
+¯2*3
+*1
+⍟10
+2⍟8
+10⍟1000
+|¯3 4 ¯5
+3|10
+3|¯10
+¯3|10
+0|5
+2|7.5
+1|¯0.25
+0.1|0.3
+⌈2.1
+⌈¯2.1
+⌊2.9
+⌊¯2.1
+3⌈5
+3⌊5
+⌊2.9999999999999996
+
+⍝ ----- 3. Fattoriale, binomiale, circolari -----
+!5
+!20
+!0.5
+3!5
+5!3
+○1
+1○○0.5
+1○○1
+2○0
+¯1○1
+¯3○1
+5○0
+10○¯3
+
+⍝ ----- 4. Logica e confronti -----
+~0 1
+0 0 1 1∧0 1 0 1
+0 0 1 1∨0 1 0 1
+0 0 1 1⍲0 1 0 1
+0 0 1 1⍱0 1 0 1
+4∧6
+4∨6
+12∨18
+1 0∧2
+1 2 3<2
+1 2 3≤2
+1 2 3=2
+1 2 3≥2
+1 2 3>2
+1 2 3≠2
+(0.1+0.2)=0.3
+(0.1+0.2)<0.3
+⎕CT←0
+(0.1+0.2)=0.3
+⎕CT←1E¯14
+'abc'='abd'
+'a'=1
+'a'≠1
+
+⍝ ----- 5. Estensione scalare e forme -----
+10×1 2 3
+(2 2⍴1 2 3 4)+10
+10-(2 2⍴1 2 3 4)
+(1⍴5)+1 2 3
+⍴(1⍴5)+7
+⍴(1 1⍴5)+7
+⍝ [?] sotto: un array di rango maggiore con un solo elemento, contro un vettore
+(1 1⍴5)+1 2 3
+⍴⍬+1
+⍴(0 3⍴1)+1
+⍴5
+⍴⍴5
+
+⍝ ----- 6. ⍴ e ⍳ -----
+5⍴1 2
+2 3⍴⍳6
+2 3⍴1 2
+2 2⍴'abcd'
+3⍴⍬
+⍴3⍴''
+⍳5
+⍳0
+⍴⍳0
+⎕IO←0
+⍳5
+⎕IO←1
+
+⍝ ----- 7. Come si stampano matrici e array di rango alto -----
+2 2⍴1 22.5 333 4
+3 2⍴1.5 2 ¯3.25 4 100 0.5
+3 1⍴0.5 10 ¯2.25
+⍝ [?] sotto: colonne con numeri in notazione E (la regola è dedotta da un solo esempio)
+2 2⍴1E¯7 1 22 3
+2 2⍴1E¯7 ¯22 3 4
+2 1⍴1E¯7 1.5
+2 1⍴1E¯7 0
+3 1⍴1E¯7 22 ¯1.5E10
+⍝ [?] sotto: larghezza delle colonne in un array di rango 3 (comune ai piani, o per piano?)
+2 1 2⍴1 2 3 100
+2 2 0⍴0
+2 2⍴¯1 2 3 ¯4
+2 3⍴10 200 3 4 5 6000
+3 1⍴1 2 3
+2 3⍴'abcdef'
+2 2 2⍴⍳8
+2 1 2⍴⍳4
+2 2 1 2⍴⍳8
+⍝ [?] sotto: array con una dimensione nulla
+0 3⍴0
+⍬
+''
+3 0⍴0
+⍝ [?] sotto: assi vuoti in array di rango 3 e oltre
+2 0 3⍴0
+0 2 3⍴0
+0 0⍴0
+2 0⍴''
+
+⍝ ----- 8. Strand e vettori misti -----
+1 'a' 2
+'x' 1
+'x' 'y'
+(3) 4
+2×3 4
+⍴1 2 3
+
+⍝ ----- 9. ⎕PP -----
+⎕PP←3
+○1
+1234.5
+123456
+⎕PP←16
+÷3
+○1
+⎕PP←17
+○1
+÷3
+⎕PP←34
+○1
+⎕PP←35
+⎕PP←10
+
+⍝ ----- 10. Righe lunghe (⎕PW minimo 42) -----
+⎕PW←41
+⎕PW←42
+⍳20
+60⍴'abcdefghij'
+⍝ [?] sotto: matrice più larga di ⎕PW
+2 16⍴⍳32
+⎕PW←80
+
+⍝ ----- 11. Variabili ed espressioni -----
+a←5
+a+1
+2×b←3
+b
+x←y←4
+x+y
+a←1 2 3
+a×2
+(a←1)+a←2
+a
+⎕←7
+q←⎕←8
+
+⍝ ----- 12. Errori: confronta messaggio, riga e posizione del segno ∧ -----
+1÷0
+÷0
+0*¯1
+1 2 3+4 5
+(2 3⍴⍳6)+2 2⍴⍳4
+1 2 3+2 2⍴⍳4
+1+'a'
+'a'<'b'
+~2
+nonDefinito
+1+nonDefinito
+<5
+1+
+(1+2
+1+2)
+←3
+a←
+1 2←3
+1E308+1E308
+1E308-¯1E308
+⍝ [?] sotto: overflow in altre funzioni
+1E308÷1E¯10
+10*400
+*1000
+'a'+'b'
+1 'a'+1 2
+¯1⍴5
+1.5⍴5
+(2 2⍴1)⍴5
+⍳¯1
+⍳2.5
+⎕IO←2
+⎕PP←0
+⎕PP←18
+⎕CT←2
+1E308×10
+!171
+!¯1
+
+⍝ ----- 13. Complessi: Dyalog dà un risultato complesso, io un DOMAIN ERROR (limite noto) -----
+¯1*0.5
+⍟¯1
+0○2
+
+⍝ ----- 14. Solo per prendere nota: array annidati (li stamperò nello stadio 5) -----
+⍝ Il mio interprete ora risponde NOT IMPLEMENTED. Mi serve l'output vero di Dyalog.
+(1 2) 3
+1 (2 3) 4
+(1 2)(3 4)
+'abc' 1
+(1 2)(3 4)+10
+⍴(1 2) 3

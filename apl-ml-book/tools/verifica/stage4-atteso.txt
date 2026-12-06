@@ -1,0 +1,236 @@
+@@1 ⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+@@2 ∇ r←a somma b
+@@3 1 somma 2
+3
+@@4 1 2 3 somma 10
+11 12 13
+@@5 1 2 3 somma¨4 5 6
+5 7 9
+@@6 somma/1 2 3 4
+10
+@@7 ∇ r←quad x
+@@8 quad 5
+25
+@@9 quad¨1 2 3
+1 4 9
+@@10 +/quad 1 2 3
+14
+@@11 {quad ⍵+1}5
+36
+@@12 ∇ saluta
+@@13 saluta
+ciao
+@@14 ∇ r←uno
+@@15 1+uno
+2
+@@16 ∇ {r}←setx v
+@@17 setx 5
+@@18 x
+5
+@@19 1+setx 7
+8
+@@20 ∇ nothing
+@@21 nothing
+@@22 y
+1
+@@23 1+nothing
+VALUE ERROR: No result was provided when the context expected one
+      1+nothing
+       ∧
+@@24 z←nothing
+VALUE ERROR: No result was provided when the context expected one
+      z←nothing
+       ∧
+@@25 ∇ r←noval
+@@26 noval
+VALUE ERROR: Undefined name: noval
+      noval
+      ∧
+@@27 ∇ show
+@@28 show
+1 2 3
+5
+@@29 ∇ r←f
+@@30 f
+dentro
+1
+@@31 ∇ r←loc n;t
+@@32 loc 3
+7
+@@33 t
+VALUE ERROR: Undefined name: t
+      t
+      ∧
+@@34 g←10
+@@35 ∇ bump
+@@36 bump
+@@37 bump
+@@38 g
+12
+@@39 ∇ r←locg;g
+@@40 locg
+1
+@@41 g
+12
+@@42 ∇ r←outer n;k
+@@43 ∇ r←inner m
+@@44 outer 100
+101
+@@45 ∇ mk
+@@46 mk
+@@47 nuova
+5
+@@48 ∇ r←arg x
+@@49 x←1
+@@50 arg 5
+5
+@@51 x
+1
+@@52 x←5
+@@53 ∇ r←shadow;x
+@@54 shadow
+VALUE ERROR: Undefined name: x
+      r←x
+        ∧
+@@55 ∇ r←idx;⎕IO
+@@56 idx
+0 1 2
+@@57 ⍳3
+1 2 3
+@@58 ∇ setio
+@@59 setio
+@@60 ⍳3
+0 1 2
+@@61 ⎕IO←1
+@@62 ∇ r←sign x
+@@63 sign 5
+1
+@@64 sign ¯3
+¯1
+@@65 sign 0
+0
+@@66 ∇ r←nest x
+@@67 nest 5
+1
+@@68 nest 50
+2
+@@69 nest ¯1
+0
+@@70 ∇ r←sumto n;i
+@@71 sumto 100
+5050
+@@72 sumto 0
+0
+@@73 ∇ r←pow2 n
+@@74 pow2 100
+128
+@@75 ∇ r←total v;e
+@@76 total 1 2 3 4
+10
+@@77 total ⍬
+0
+@@78 ∇ r←sq3;i
+@@79 sq3
+1 4 9
+@@80 ∇ r←rev s;c
+@@81 rev 'abc'
+cba
+@@82 ∇ r←each m;e
+@@83 each 2 3⍴⍳6
+6
+@@84 each (1 2)(3 4 5)
+2
+@@85 ∇ r←name n
+@@86 name 1
+uno
+@@87 name 2
+due
+@@88 name 4
+tanti
+@@89 name 9
+boh
+@@90 ∇ r←txt s
+@@91 txt 'sì'
+1
+@@92 txt 'no'
+0
+@@93 ∇ r←firstbig v;e
+@@94 firstbig 3 7 12 5 30
+12
+@@95 ∇ r←early x
+@@96 early 5
+1
+@@97 early ¯5
+2
+@@98 ∇ r←pairs;i;j
+@@99 pairs
+6
+@@100 ∇ r←odds;i
+@@101 odds
+12
+@@102 ∇ r←count n
+@@103 count 5
+5
+@@104 count 1
+1
+@@105 ∇ r←stop
+@@106 stop
+1
+@@107 ∇ r←skip
+@@108 skip
+2
+@@109 ∇ r←line4
+@@110 line4
+11
+@@111 ∇ r←lab
+@@112 lab
+11
+@@113 ∇ r←goto
+@@114 goto
+1
+@@115 ∇ r←fact n
+@@116 fact 10
+3628800
+@@117 ∇ r←fib n
+@@118 fib 15
+610
+@@119 ∇ r←bad x
+@@120 bad 0
+DOMAIN ERROR: Divide by zero
+      r←1÷x
+         ∧
+@@121 ∇ r←und
+@@122 und
+VALUE ERROR: Undefined name: undefined
+      undefined+1
+      ∧
+@@123 ∇ cnd1
+@@124 cnd1
+DOMAIN ERROR: Boolean singleton value required
+      :If 2
+      ∧
+@@125 ∇ cnd2
+@@126 cnd2
+LENGTH ERROR: Boolean singleton value required
+      :If 1 0
+      ∧
+@@127 ∇ cnd3
+@@128 cnd3
+DOMAIN ERROR: Boolean singleton value required
+      :While 'a'
+      ∧
+@@129 ∇ r←redef x
+@@130 redef 0
+1
+@@131 ∇ r←redef x
+@@132 redef 0
+2
+@@133 v←5
+@@134 redef←5
+SYNTAX ERROR: Invalid modified assignment, or an attempt was made to change nameclass on assignment
+      redef←5
+           ∧
+@@135 :If 1
+SYNTAX ERROR
+      :If 1
+      ∧

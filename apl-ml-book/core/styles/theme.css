@@ -1,0 +1,109 @@
+/* Tema scuro ispirato a Claude: grigi caldi, testo crema, accento terracotta.
+   Tutti i colori e i font passano da qui: per cambiare aspetto basta toccare le variabili. */
+
+@font-face {
+  font-family: "APL Mono";
+  src: url("../fonts/apl-mono.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  /* Superfici */
+  --bg: #262624;
+  --bg-sidebar: #1f1e1d;
+  --surface: #30302e;
+  --surface-raised: #3a3a37;
+  --surface-code: #1c1b1a;
+  --border: #44433f;
+
+  /* Testo */
+  --text: #c9c7bd;
+  --text-strong: #faf9f5;
+  --text-muted: #96948b;
+
+  /* Colori semantici */
+  --accent: #d97757;
+  --accent-hover: #e48c6e;
+  --on-accent: #1f1e1d;
+  --success: #8fbf7f;
+  --danger: #e2796b;
+
+  /* Serie dei grafici */
+  --plot-0: #d97757;
+  --plot-1: #7fb2d9;
+  --plot-2: #8fbf7f;
+  --plot-3: #d9b866;
+  --plot-4: #b48fd9;
+
+  /* Font: nessun font di testo scaricato, si usano quelli del sistema */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "APL Mono", "DejaVu Sans Mono", Consolas, monospace;
+
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text-strong);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code,
+pre,
+textarea {
+  font-family: var(--font-mono);
+}
+
+code {
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+
+button {
+  font-family: var(--font-sans);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Barre di scorrimento discrete */
+* {
+  scrollbar-color: var(--border) transparent;
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine learning da zero, in APL</title>
+
+  <link rel="stylesheet" href="core/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="core/styles/theme.css">
+  <link rel="stylesheet" href="core/styles/layout.css">
+  <link rel="stylesheet" href="core/styles/components.css">
+</head>
+<body>
+
+  <aside id="sidebar">
+    <h1 class="brand">Machine learning<br>da zero, in APL</h1>
+    <nav id="toc" aria-label="Indice dei capitoli"></nav>
+    <div id="tools"></div>
+  </aside>
+
+  <div id="workspace">
+    <main id="content"></main>
+    <section id="keyboard" aria-label="Tastiera APL"></section>
+  </div>
+
+  <!-- Librerie esterne (incluse nella cartella, nessun accesso alla rete) -->
+  <script src="core/vendor/katex/katex.min.js"></script>
+
+  <!-- Interprete APL (l'ordine conta: ogni file usa quelli sopra di lui).
+       I test in Node leggono da qui l'elenco dei file di core/interpreter/. -->
+  <script src="core/interpreter/errors.js"></script>
+  <script src="core/interpreter/array.js"></script>
+  <script src="core/interpreter/tokenizer.js"></script>
+  <script src="core/interpreter/parser.js"></script>
+  <script src="core/interpreter/scalar.js"></script>
+  <script src="core/interpreter/structural.js"></script>
+  <script src="core/interpreter/shape.js"></script>
+  <script src="core/interpreter/nested.js"></script>
+  <script src="core/interpreter/search.js"></script>
+  <script src="core/interpreter/random.js"></script>
+  <script src="core/interpreter/operators.js"></script>
+  <script src="core/interpreter/sets.js"></script>
+  <script src="core/interpreter/operators-advanced.js"></script>
+  <script src="core/interpreter/math.js"></script>
+  <script src="core/interpreter/text.js"></script>
+  <script src="core/interpreter/format.js"></script>
+  <script src="core/interpreter/tradfn.js"></script>
+  <script src="core/interpreter/interpreter.js"></script>
+
+  <!-- Segnaposto: si attiva solo se nessun interprete è stato caricato sopra -->
+  <script src="core/ui/interpreter-stub.js"></script>
+
+  <!-- Interfaccia: l'ordine conta, ogni file usa quelli sopra di lui -->
+  <script src="core/ui/dom.js"></script>
+  <script src="core/ui/progress.js"></script>
+  <script src="core/ui/glyphs.js"></script>
+  <script src="core/ui/keyboard.js"></script>
+  <script src="core/ui/editor.js"></script>
+  <script src="core/ui/plot.js"></script>
+  <script src="core/ui/blocks.js"></script>
+
+  <!-- Elenco dei capitoli, poi l'avvio dell'app -->
+  <script src="chapters/manifest.js"></script>
+  <script src="core/ui/app.js"></script>
+</body>
+</html>

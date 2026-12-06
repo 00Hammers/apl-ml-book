@@ -1,0 +1,410 @@
+⍝ ===== STADIO 2, prima consegna: operatori e primitive strutturali =====
+⍝ Si esegue con: bash tools/verifica.sh stage2a
+⍝ Le righe che iniziano con ⍝ sono solo titoli. [?] segna i punti di cui sono meno sicuro.
+⍝ Le funzioni che producono array annidati si controllano con ≡ ≢ ⍴ perché la stampa degli
+⍝ annidati arriva nella consegna successiva.
+
+⎕IO←1 ⋄ ⎕PP←10 ⋄ ⎕CT←1E¯14 ⋄ ⎕PW←80
+
+⍝ ----- 1. Riduzione -----
++/1 2 3 4
+×/1 2 3 4
+-/1 2 3 4
+÷/2 4 8
+⌈/3 1 4 1 5
+⌊/3 1 4 1 5
+∧/1 1 0
+∨/0 0 1
+=/1 1 1
++/5
++/,5
+⍝ [?] sotto: elemento neutro della riduzione di un vettore vuoto
++/⍬
+×/⍬
+-/⍬
+÷/⍬
+*/⍬
+|/⍬
+⌈/⍬
+⌊/⍬
+∧/⍬
+∨/⍬
+</⍬
+≤/⍬
+>/⍬
+≥/⍬
+=/⍬
+≠/⍬
+!/⍬
+⍴,/⍬
+⍟/⍬
+⍝ riduzione su array di rango maggiore
++/2 3⍴⍳6
++⌿2 3⍴⍳6
+⌈/2 3⍴5 1 3 2 8 4
++/2 2 2⍴⍳8
+⍝ [?] sotto: riduzione con un asse vuoto
++/0 3⍴0
++/3 0⍴0
+⍴+/3 0⍴0
++⌿0 3⍴0
+⍴+⌿0 3⍴0
+
+⍝ ----- 2. Riduzione a finestre (n f/ x) -----
+2 +/1 2 3 4
+3 +/1 2 3 4 5
+2 -/1 2 4 8
+¯2 -/1 2 4 8
+1 +/1 2 3
+2 +/2 3⍴⍳6
+⍝ [?] sotto: finestre troppo grandi o nulle
+4 +/1 2 3
+⍴4 +/1 2 3
+5 +/1 2 3
+0 +/1 2 3
+
+⍝ ----- 3. Scansione -----
++\1 2 3 4
+×\1 2 3 4
+-\1 2 3
+⌈\3 1 4 1 5
+∨\0 0 1 0
+∧\1 1 0 1
+=\1 0 0 1
++\5
++\2 3⍴⍳6
++⍀2 3⍴⍳6
+⍴+\⍬
+
+⍝ ----- 4. Each e commute -----
+-¨1 2 3
+1 2 3+¨4 5 6
+1 2 3+¨4
+1 2 3+¨4 5
++/¨(1 2)(3 4 5)
+≢⍴¨(1 2)(3 4 5)
+≡⍴¨(1 2)(3 4 5)
+-⍨5
+3-⍨10
+÷⍨2 4
+2*⍨3
+⍝ [?] sotto: each su un array vuoto
+⍴-¨⍬
+
+⍝ ----- 5. Prodotto esterno e interno -----
+1 2 3∘.×1 2 3
+1 2∘.+10 20 30
+(⍳3)∘.=⍳3
+2∘.×3
+⍴1 2∘.+3 4 5
+⍴(2 2⍴0)∘.+3 4 5
+1 2 3+.×4 5 6
+(2 2⍴1 2 3 4)+.×2 2⍴5 6 7 8
+(2 3⍴⍳6)+.×3 2⍴⍳6
+(2 3⍴⍳6)+.×1 1 1
+1 1+.×2 2⍴⍳4
+2+.×1 2 3
+1 2 3∧.=1 2 3
+1 2 3⌈.+4 5 6
+⍴1 2 3+.×4 5 6
+⍝ [?] sotto: prodotto interno con lunghezze diverse e con assi vuoti
+1 2 3+.×4 5
+⍬+.×⍬
+(2 0⍴0)+.×0 3⍴0
+⍴(2 0⍴0)+.×0 3⍴0
+⍝ [?] sotto: forma monadica di operatori che esigono due argomenti
+∘.+1 2
++.×1 2
+
+⍝ ----- 6. Ravel, table, catenate -----
+,2 3⍴⍳6
+⍴,5
+⍪1 2 3
+⍴⍪5
+1 2,3 4
+1,2 3
+1 2,3
+1,2
+'ab','cd'
+(2 2⍴⍳4),5 6
+(2 2⍴⍳4),9
+(2 2⍴⍳4)⍪5 6
+1 2⍪3 4
+⍴(2 3⍴⍳6),2 2⍴⍳4
+⍴⍬,5
+⍝ [?] sotto: errori di catenazione
+(2 2⍴⍳4),1 2 3
+1 2,2 2 2⍴⍳8
+1 2⍪3 4 5
+(2 3⍴⍳6)⍪1 2
+
+⍝ ----- 7. Reverse, rotate, transpose -----
+⌽1 2 3
+⌽2 3⍴⍳6
+⊖2 3⍴⍳6
+⌽5
+1⌽1 2 3 4
+¯1⌽1 2 3 4
+5⌽1 2 3
+1⊖2 3⍴⍳6
+0 1⌽2 3⍴⍳6
+⍴3⌽⍬
+⍉2 3⍴⍳6
+⍉1 2 3
+⍉5
+2 1⍉2 3⍴⍳6
+1 2⍉2 3⍴⍳6
+1 1⍉3 3⍴⍳9
+⍴⍉2 3 4⍴0
+⍝ [?] sotto: errori di rotazione e trasposizione
+1 2⌽2 3⍴⍳6
+1 2 3⌽2 3⍴⍳6
+1 2⍉1 2 3
+1 3⍉2 3⍴⍳6
+1 1 1⍉2 3⍴⍳6
+
+⍝ ----- 8. Take e drop -----
+2↑1 2 3
+¯2↑1 2 3
+5↑1 2 3
+¯5↑1 2 3
+2↑'abc'
+5↑'ab'
+3↑5
+1 2↑2 3⍴⍳6
+1 ¯2↑2 3⍴⍳6
+3 3↑2 2⍴1
+⍴0↑1 2 3
+1↓1 2 3
+¯1↓1 2 3
+1 1↓3 3⍴⍳9
+1 ¯1↓3 3⍴⍳9
+2↓'hello'
+⍴5↓1 2 3
+⍝ [?] sotto: errori di take e drop
+1.5↑1 2 3
+1 2↑1 2 3
+(2 2⍴1)↑1 2 3
+1↓2 3⍴⍳6
+2 2↓1 2 3
+
+⍝ ----- 9. Mix e split -----
+↑(1 2)(3 4)
+⍴↑(1 2)(3 4)
+↑(1 2)(3 4 5)
+↑'ab' 'cde'
+↑1 2 3
+⍝ [?] sotto: mix di elementi di rango diverso
+↑1 (2 3)
+↑(1 2)(3 4)(5 6)
+≡↓1 2 3
+≡↓2 3⍴⍳6
+⍴↓2 3⍴⍳6
+≢↓2 3⍴⍳6
+↑↓2 3⍴⍳6
+
+⍝ ----- 10. Replicate e expand -----
+1 0 1/1 2 3
+2/1 2
+1 2 3/'abc'
+0 1/1 2
+1 ¯2 1/1 2 3
+3/5
+1 0 1/2 3⍴⍳6
+1 0 1⌿3 2⍴⍳6
+(2 3 4>2)/2 3 4
+1 1/1 2 3
+1 0 1\1 2
+1 0 1 0\'ab'
+1 0 1\5
+1 0 1⍀2 3⍴⍳6
+1 1 1\1 2
+1 2\1 2
+
+⍝ ----- 11. Depth, match, tally -----
+≡5
+≡1 2 3
+≡'abc'
+≡⍬
+≡''
+≡(1 2)(3 4)
+≡⊂1 2 3
+≡⊂⊂1 2
+⍝ [?] sotto: profondità negativa (elementi di profondità diversa)
+≡1 (2 3)
+≡(1 2)(3 (4 5))
+≡(1 2)(3 4)(5)
+1 2 3≡1 2 3
+1 2 3≡1 2 4
+5≡,5
+'a'≡'a'
+'a'≡1
+(1 2)(3)≡(1 2)(3)
+(2 2⍴⍳4)≡2 2⍴⍳4
+(0.1+0.2)≡0.3
+⎕CT←0
+(0.1+0.2)≡0.3
+⎕CT←1E¯14
+1 2≢1 3
+⍝ [?] sotto: match tra array vuoti di tipo diverso
+⍬≡⍬
+''≡''
+⍬≡''
+''≡⍬
+(0⍴0)≡0 0⍴0
+≢1 2 3
+≢5
+≢2 3⍴⍳6
+≢⍬
+≢'hello'
+
+⍝ ----- 12. Enclose, first, pick, nest, partition -----
+⍴⊂1 2 3
+≢⊂1 2 3
+≡⊂5
+⊃1 2 3
+⊃⍬
+⊃''
+⊃'abc'
+⊃(1 2)(3 4)
+⊃5
+2⊃10 20 30
+2⊃(1 2)(3 4)
+2 1⊃(1 2)(3 4)
+(⊂2 1)⊃2 2⍴⍳4
+⎕IO←0
+2⊃10 20 30
+⎕IO←1
+⍝ [?] sotto: errori di pick
+4⊃10 20 30
+1 2⊃10 20 30
+2 1⊃2 2⍴⍳4
+≡⊆1 2 3
+≡⊆5
+≡⊆(1 2)(3 4)
+≢1 1 2 2⊆1 2 3 4
++/¨1 1 2 2⊆1 2 3 4
+≢¨1 0 1⊆1 2 3
+≢2 1⊆1 2
+≢0 0⊆1 2
+⍝ [?] sotto: errori di partition
+1 ¯1⊆1 2
+1 1 1⊆1 2
+
+⍝ ----- 13. Membership, enlist, index of, without -----
+2 3∊1 2
+'b'∊'abc'
+'abc'∊'cb'
+(2 2⍴1 2 3 4)∊2 3
+1 2∊⍬
+(0.1+0.2)∊0.3
+∊(1 2)(3 (4 5))
+∊5
+∊2 2⍴⍳4
+10 20 30⍳20 40 10
+10 20 30⍳20
+'abc'⍳'cab'
+1 2 3⍳2 2⍴3 1 4 2
+⎕IO←0
+10 20 30⍳20 40 10
+⎕IO←1
+5⍳5
+1 2 3 4~2 3
+'hello'~'l'
+1 2 3~⍬
+1 2 3~1 2 3
+⍴1 2 3~1 2 3
+
+⍝ ----- 14. Grade, where, index, coordinate -----
+⍋3 1 2
+⍒3 1 2
+⍋5 5 1
+⍒5 5 1
+⍋'cab'
+⍋3 2⍴3 1 1 2 3 0
+⎕IO←0
+⍋3 1 2
+⎕IO←1
+⍴⍋⍬
+⍋1 'a'
+⍋5
+⍸0 1 0 1
+⍸1 0 2
+⍴⍸0 0
+≢⍸2 2⍴1 0 0 1
+⍸1 ¯1
+⍸5
+2⌷10 20 30
+2 1⌷2 2⍴⍳4
+2⌷2 3⍴⍳6
+(⊂1 2)⌷10 20 30
+(⊂2 1 2)⌷10 20 30
+⎕IO←0
+2⌷10 20 30
+⎕IO←1
+⍝ [?] sotto: errori di indicizzazione
+4⌷1 2 3
+0⌷1 2 3
+1.5⌷1 2 3
+1 2⌷1 2 3
+⍴⍳2 3
+≢⍳2 3
+⍴⍳,3
+≡⍳2 3
+⍳2 2⍴0
+
+⍝ ----- 15. Idiomi che ci serviranno nel machine learning -----
+(+/1 2 3 4)÷≢1 2 3 4
++/⍳100
+×/⍳10
+(+/3 4*2)*0.5
++/(1 2 3-2)*2
++/(⍳4)×⍳4
+x←5 2 8 1
+(x>2)/x
+⍸x>2
+x⍳⌈/x
+(⊂⍒x)⌷x
+(⊂⍋x)⌷x
++/(⍳5)∊2 3
+m←3 3⍴1 2 3 4 5 6 7 8 10
+m+.×⍉m
+(⍉m)+.×m
++/m
++⌿m
+(+/m)÷≢m
+m[;1]
+⍝ ↑ la riga sopra è indicizzazione con [;]: non ancora disponibile, serve a sapere cosa risponde Dyalog
++\x
+x-⍨+/x
+
+⍝ ----- 16. Dopo le correzioni: come Dyalog normalizza la riga negli errori -----
+⍝ [?] La regola dedotta: gli spazi restano solo tra due valori vicini e attorno a ⋄.
+1 2 3 +¨ 4 5
+1  ÷  0
+1 2 3 + 4 5
+1 ⋄ 2 ÷ 0
+x ← 1÷0
+(1 2) 3+4 5 6
+1÷0 ⍝ commento
+'ab' 'c' + 1
+1 ÷ 0 ⋄ 2
+⍝ ----- 17. Take, drop, expand, where, grade, transpose dopo le correzioni -----
+1↑2 3⍴⍳6
+¯1↑2 3⍴⍳6
+0 1↑2 3⍴⍳6
+1 1↓2 3⍴⍳6
+0 2\1
+1 2 0\1 2
+2\1 2
+⍸0
+⍸3
+⍸0 2
+⍸0.5
+⍒1 'a'
+⍋'a' 1
+⍋'b' 'a' 2 1
+1 1⍉2 3⍴⍳6
+2 2⍉2 3⍴⍳6
+≡,/⍬
+⍴,/⍬

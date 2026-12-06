@@ -1,0 +1,5 @@
+# Output generati dalla verifica con Dyalog
+tools/verifica/*-dyalog.txt
+tools/verifica/*-dyalog.raw.txt
+
+**/*:Zone.Identifier
