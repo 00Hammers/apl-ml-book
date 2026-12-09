@@ -65,3 +65,9 @@ rifinitura della stampa degli errori, e non il funzionamento. Si sistemano in un
 - Stampa di una funzione: per le funzioni con un nome uso ` ∇nome `, per le altre il testo; per i treni `(+/÷≢)` senza spazi. Sono ipotesi tratte da pochi casi.
 - `⍣¯1`: l'inversa esiste solo per primitive e argomenti legati; Dyalog ne conosce di più.
 - Assegnazione selettiva: una selezione con riempimento (`(8↑x)←0`) dà DOMAIN ERROR; il messaggio di Dyalog può essere diverso.
+
+## Dal diff dello stadio 6
+
+- Stampa di funzioni: Dyalog mostra le funzioni derivate, i treni e le dfn "complesse" con un formato proprio, che non imito: `{⍵×⍵}` come `∇{⍵×⍵}` su più righe con un `∇` sotto, ` +/ ÷≢` per un treno, `+⍣ 2`, ` +/ [ 1`, ` 1 2 3 ∘×`. Restano uguali `{⍵}`, `+`, `+/`, `⍴`, `+.×`, `∘.×` e le funzioni con un nome definite da dfn o `∇` (` ∇sq `). Una funzione derivata assegnata a un nome (`f←+/÷≢`) in Dyalog si mostra come l'espressione, io come ` ∇f `.
+- Posizioni del `∧` negli errori `x[9]+←1`, `(2↑nonDefinito)←0`, `{⍵+1}⍣¯1⊢1`: Dyalog punta al dettaglio (l'indice, il nome, l'operando), io all'inizio dell'espressione.
+- `{⍺⍺ ⍵}1` (operatore senza operando): Dyalog dice solo `SYNTAX ERROR`, io aggiungo un dettaglio.

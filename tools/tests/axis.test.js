@@ -87,7 +87,7 @@ test("errori dell'asse", () => {
   assert.ok(session(m + "⌽[3]m").startsWith("AXIS ERROR"));
   assert.ok(session(m + "m,[3]m").startsWith("AXIS ERROR"));
   assert.ok(session(m + "m+[1]1 2 3").startsWith("LENGTH ERROR")); // 3 elementi per 2 righe
-  assert.ok(session(m + "m+[3]1 2").startsWith("AXIS ERROR"));
+  assert.ok(session(m + "m+[3]1 2").startsWith("RANK ERROR: Invalid axis")); // funzioni scalari (verificato con Dyalog)
   assert.ok(session("⍳[1]3").startsWith("NOT IMPLEMENTED"));
 });
 

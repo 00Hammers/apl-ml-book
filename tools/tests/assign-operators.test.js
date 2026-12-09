@@ -8,7 +8,8 @@ test("assegnazione modificata: x f←y vale x←x f y", () => {
     ["x←2 ⋄ x×←x ⋄ x", "4"], // il lato destro si valuta per primo
     ["x←5 ⋄ x{⍺+⍵}←1 ⋄ x", "6"], // anche una dfn
     ["x←1 2 3 ⋄ x⌈←2 ⋄ x", "2 2 3"],
-    ["x←1 2 3 ⋄ y←x+←1 ⋄ y", "2 3 4"], // dà il nuovo valore
+    ["x←1 2 3 ⋄ y←x+←1 ⋄ y", "1"], // il valore dell'espressione è il lato destro (verificato con Dyalog)
+    ["x←1 2 3 ⋄ y←x+←1 ⋄ x", "2 3 4"],
     ["x←1 2 3 ⋄ x+←1", ""], // e da sola non stampa
     ["s←'ab' ⋄ s,←'cd' ⋄ s", "abcd"],
   ]);
@@ -32,7 +33,16 @@ test("assegnazione a più nomi: (a b c)←1 2 3", () => {
     ["(a b)←'xy' ⋄ a,b,a", "xyx"],
     ["(s t)←(1 2)(3 4) ⋄ s+t", "4 6"],
   ]);
+  eqAll([
+    ["(a b)←1 ⋄ a+b", "2"], // uno scalare va a tutti i nomi (verificato con Dyalog)
+    ["a b←1 2 ⋄ a,b", "1 2"], // anche senza parentesi
+    ["a b c←'xyz' ⋄ c,b,a", "zyx"],
+    ["x←5 ⋄ a b←x ⋄ a+b", "10"],
+    ["a b←1 2", ""], // e non stampa
+  ]);
   assert.ok(session("(a b)←1 2 3").startsWith("LENGTH ERROR"));
+  assert.ok(session("a b←1 2 3").startsWith("LENGTH ERROR"));
+  eq("1 2 x←3", "1 2 3"); // con dei numeri è uno strand con un'assegnazione, non un'assegnazione a più nomi
 });
 
 test("assegnazione selettiva: (selezione)←valore", () => {
@@ -50,7 +60,8 @@ test("assegnazione selettiva: (selezione)←valore", () => {
     ["m←2 3⍴⍳6 ⋄ (,m)←⍳6 ⋄ m", "1 2 3\n4 5 6"],
   ]);
   assert.ok(session("x←⍳5 ⋄ (x+1)←0").startsWith("SYNTAX ERROR")); // x+1 non è una selezione
-  assert.ok(session("x←⍳5 ⋄ (8↑x)←0").startsWith("DOMAIN ERROR")); // un riempimento non si assegna
+  eq("x←⍳5 ⋄ (8↑x)←0 ⋄ x", "0 0 0 0 0"); // le posizioni di riempimento si ignorano (verificato con Dyalog)
+  eq("x←⍳5 ⋄ (¯7↑x)←⍳7 ⋄ x", "3 4 5 6 7");
   assert.ok(session("x←⍳5 ⋄ (2↑x)←1 2 3").startsWith("LENGTH ERROR"));
   assert.ok(session("(2↑nonDefinito)←0").startsWith("VALUE ERROR"));
 });

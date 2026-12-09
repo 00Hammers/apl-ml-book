@@ -68,7 +68,7 @@ test("funzioni di sistema ⎕A ⎕D ⎕TS ⎕UCS", () => {
     ["⎕D⍳'7'", "8"],
     ["(⎕A⍳'C')⌷⎕A", "C"],
   ]);
-  assert.ok(session("⎕A←1").startsWith("SYNTAX ERROR")); // sola lettura
+  assert.ok(session("⎕A←1").startsWith("SYNTAX ERROR: Unsupported assignment")); // sola lettura (verificato con Dyalog)
   assert.ok(session("⎕UCS 1.5").startsWith("DOMAIN ERROR"));
   const ts = session("⎕TS").split(" ").map(Number);
   assert.ok(ts[0] >= 2024 && ts[1] >= 1 && ts[1] <= 12);
@@ -84,7 +84,7 @@ test("funzioni scalari con un asse: m+[1]v", () => {
   ]);
   assert.deepStrictEqual(shapeOf("a←2 3 4⍴0 ⋄ a+[2 3]3 4⍴1"), [2, 3, 4]);
   assert.ok(session("m←2 3⍴⍳6 ⋄ m+[1]1 2 3").startsWith("LENGTH ERROR"));
-  assert.ok(session("m←2 3⍴⍳6 ⋄ m+[3]1 2").startsWith("AXIS ERROR"));
-  assert.ok(session("a←2 3 4⍴0 ⋄ a+[1 1]3 4⍴1").startsWith("AXIS ERROR")); // un asse due volte
+  assert.ok(session("m←2 3⍴⍳6 ⋄ m+[3]1 2").startsWith("RANK ERROR: Invalid axis")); // verificato con Dyalog
+  assert.ok(session("a←2 3 4⍴0 ⋄ a+[1 1]3 4⍴1").startsWith("DOMAIN ERROR: Repeated axis")); // un asse due volte
   eq("1 2+[1]3 4", "4 6"); // stesso rango: nessun asse da estendere
 });
