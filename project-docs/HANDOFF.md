@@ -8,8 +8,8 @@ stato reale; le decisioni vincolanti restano quelle marcate **[DECISO]** negli a
 
 Il **motore APL è completo per le esigenze previste dal libro** (stadi 1–6 scritti, 284 test automatici
 passano nel container di Claude); **nessun capitolo è stato scritto**; il **programma dei capitoli non è
-definito** oltre alla scaletta di partenza. Il prossimo lavoro naturale è chiudere la verifica con Dyalog e
-passare al capitolo 0.
+definito** oltre alla scaletta di partenza. Stadi 1–4 e 6 chiusi con Dyalog; resta da rieseguire lo stadio 5.
+Il prossimo lavoro naturale è il capitolo 0.
 
 ## 2. Motore
 
@@ -23,9 +23,9 @@ funzioni di sistema minime. Dettaglio: `ENGINE.md`.
 | Stadio | Contenuto | Stato |
 |---|---|---|
 | 1, 2a, 2b, 3a, 3b | Base, operatori e strutturali, indicizzazione e `?`, dfn e treni, operatori avanzati | Diff ricevuti e corretti |
-| 4 | Funzioni `∇` e controllo | Diff ricevuto e corretto; **ri-esecuzione dopo le correzioni non confermata** |
-| 5 | Stampa degli annidati, asse `[k]` | Diff ricevuto e corretto (prima parte); **ri-esecuzione non confermata**: l'ultimo diff incollato dall'utente coincideva con uno già gestito; **sonde sul caso `{⍺ ⍵}/1 2 3` in attesa** |
-| 6 | Assegnazioni, operatori utente, `⍣¯1`, stampa di funzioni, `⎕A ⎕D ⎕TS ⎕UCS`, asse scalare | Diff ricevuto e corretto (valore di `x+←1`, `(a b)←1`, `a b←1 2`, `(8↑x)←0`, errori dell'asse scalare); **ri-esecuzione non confermata** (173 espressioni) |
+| 4 | Funzioni `∇` e controllo | **Chiuso:** il diff dopo le correzioni contiene solo finezze (forma della traccia `f[n] riga`, posizioni del `∧`) |
+| 5 | Stampa degli annidati, asse `[k]` | Correzioni applicate (regole verificate su vettori e matrici, asse `⊂[1]`). **Da rieseguire:** l'ultimo diff ricevuto era identico al precedente e le sue righe attese mostravano il comportamento vecchio (lista di 81 espressioni, `stage5-atteso.txt` non rigenerato). Prima di Dyalog: `node tools/verifica.js stage5` deve stampare **128 espressioni**. Punto aperto: `{⍺ ⍵}/1 2 3` (sonde nella sezione 11) |
+| 6 | Assegnazioni, operatori utente, `⍣¯1`, stampa di funzioni, `⎕A ⎕D ⎕TS ⎕UCS`, asse scalare | **Chiuso:** corretto (valore di `x+←1`, `(a b)←1`, `a b←1 2`, `(8↑x)←0`, errori dell'asse scalare); il diff successivo contiene solo finezze (stampa di treni e funzioni derivate, posizioni del `∧`) |
 
 Ultima consegna al repository: correzioni dello stadio 6 (solo file modificati); l'utente non ha ancora confermato
 l'integrazione nel proprio repository.
@@ -78,9 +78,9 @@ modificati + messaggio di commit.
 
 ## 7. Prossime attività consigliate (in ordine)
 
-1. L'utente esegue `bash tools/verifica.sh stage4`, `stage5` e `stage6` e incolla i diff; Claude li classifica
-   (finezza / errore di comportamento) e corregge solo gli errori semplici.
-2. Chiarire il caso `{⍺ ⍵}/1 2 3` con le sonde di `stage5`.
+1. L'utente rigenera ed esegue lo stadio 5 (`node tools/verifica.js stage5`, poi `bash tools/verifica.sh stage5`) e
+   incolla il diff; Claude lo classifica (finezza / errore di comportamento) e corregge solo gli errori semplici.
+2. Chiarire il caso `{⍺ ⍵}/1 2 3` con le sonde di `stage5` (sezione 11).
 3. Piccola pulizia (se approvata): etichetta `name`, frasi superate del README, limite di iterazioni.
 4. Approvare il curriculum minimo necessario e compilare il brief del **capitolo 0** (`CHAPTER_TEMPLATE.md`).
 5. Valutare lo script di verifica degli esercizi dei capitoli (`TESTING.md` §4).
