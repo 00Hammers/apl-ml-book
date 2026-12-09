@@ -599,7 +599,8 @@
         if (!(value instanceof Arr)) fail("SYNTAX ERROR");
         this.out.push(this.display(value)); // ⎕←x mostra x subito
       } else if (SYSTEM_VARIABLES[node.name]) {
-        if (!(value instanceof Arr) || !SYSTEM_VARIABLES[node.name].set) fail("SYNTAX ERROR");
+        if (!(value instanceof Arr)) fail("SYNTAX ERROR");
+        if (!SYSTEM_VARIABLES[node.name].set) fail("SYNTAX ERROR", "Unsupported assignment"); // ⎕A ⎕D ⎕TS: sola lettura
         SYSTEM_VARIABLES[node.name].set(this, value);
       } else if (node.name.startsWith("⎕")) {
         fail("SYNTAX ERROR");
@@ -622,12 +623,16 @@
       const expr = { type: "const", value };
       if (node.indices) this.assignIndex({ type: "assignIndex", name: node.name, indices: node.indices, expr, namePos: node.namePos, pos: node.pos });
       else this.assignVariable(node.name, value);
-      return value;
+      return right; // il valore dell'espressione è il lato destro, non il nuovo x (verificato: y←x+←1 dà 1)
     }
 
     /* (a b c)←1 2 3: ogni nome riceve un elemento. */
     assignNames(node) {
       const value = this.arrayValue(this.evaluate(node.expr));
+      if (value.rank === 0) {
+        node.names.forEach((name) => this.assignVariable(name, value)); // uno scalare va a tutti i nomi (verificato)
+        return value;
+      }
       if (value.rank > 1) fail("RANK ERROR");
       if (value.count !== node.names.length) fail("LENGTH ERROR");
       node.names.forEach((name, i) => this.assignVariable(name, apl.toArr(value.data[i])));
@@ -665,13 +670,15 @@
       const isSelection =
         first.count === second.count && first.data.every((p, k) => typeof p === "number" && second.data[k] === p * SCALE);
       if (!isSelection || first.data.some((p) => !Number.isInteger(p) || p < 0 || p > current.count)) fail("DOMAIN ERROR");
-      if (first.data.some((p) => p === 0)) fail("DOMAIN ERROR"); // un riempimento (come in 8↑x) non si può assegnare
 
       if (value.rank > 0 && !(value.rank === first.rank && value.shape.every((n, i) => n === first.shape[i]))) {
         fail(value.rank === first.rank ? "LENGTH ERROR" : "RANK ERROR");
       }
       const data = current.data.slice();
-      first.data.forEach((p, k) => (data[p - 1] = value.rank === 0 ? value.data[0] : value.data[k]));
+      // una posizione 0 è un riempimento (come in 8↑x su 5 elementi): si ignora, come fa Dyalog
+      first.data.forEach((p, k) => {
+        if (p > 0) data[p - 1] = value.rank === 0 ? value.data[0] : value.data[k];
+      });
       this.assignVariable(target.name, new Arr(current.shape.slice(), data, current.proto));
       return value;
     }

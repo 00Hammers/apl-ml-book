@@ -20,8 +20,12 @@
     const primitive = apl.primitives[glyph];
     const spread = (small, big) => {
       const rank = big.rank;
-      const indices = axes.map((k) => axisIndex(ctx, k, rank));
-      if (new Set(indices).size !== indices.length) fail("AXIS ERROR");
+      // verificato con Dyalog: un asse non valido è RANK ERROR, uno ripetuto DOMAIN ERROR
+      const indices = axes.map((k) => {
+        const index = k - ctx.io;
+        return Number.isInteger(index) && index >= 0 && index < rank ? index : fail("RANK ERROR", "Invalid axis");
+      });
+      if (new Set(indices).size !== indices.length) fail("DOMAIN ERROR", "Repeated axis");
       if (small.rank !== indices.length) fail("RANK ERROR");
       if (indices.some((axis, j) => big.shape[axis] !== small.shape[j])) fail("LENGTH ERROR");
 

@@ -505,6 +505,14 @@
       }
 
       if (items.length === 0) throw this.syntaxError(this.peek());
+
+      // a b c←1 2 3: se prima dell'ultimo nome assegnato ci sono solo nomi, è un'assegnazione a più nomi
+      const last = items[items.length - 1];
+      if (items.length > 1 && last.type === "assign" && items.slice(0, -1).every((item) => item.type === "name")) {
+        const names = [...items.slice(0, -1).map((item) => item.name), last.name];
+        names.forEach((name) => this.rememberClass(name, { type: "const" }));
+        return { type: "assignNames", names, expr: last.expr, pos: last.pos };
+      }
       if (items.length === 1) return items[0];
       return { type: "strand", items, pos: items[0].pos };
     }
